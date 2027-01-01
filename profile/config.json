@@ -37,34 +37,9 @@
       "Git"
     ]
   },
-  "connected_systems": [
-    {
-      "id": "godear",
-      "kind": "repository",
-      "name": "GodEar",
-      "url": "https://github.com/makaren-pro/GodEar",
-      "description": "Real-time speech recognition and translation"
-    },
-    {
-      "id": "agentkeep",
-      "kind": "repository",
-      "name": "AgentKeep",
-      "url": "https://github.com/makaren-pro/AgentKeep",
-      "description": "Keeps a Mac awake during long coding sessions"
-    },
-    {
-      "id": "crawlforge",
-      "kind": "repository",
-      "name": "CrawlForge",
-      "url": "https://github.com/makaren-pro/crawlforge",
-      "description": "Local web search and indexing for AI agents"
-    },
-    {
-      "id": "univer-project",
-      "kind": "organization",
-      "name": "UNIVER-Project",
-      "url": "https://github.com/UNIVER-Project",
-      "description": "World of Warcraft tools"
-    }
-  ]
+  "organization": {
+    "name": "UNIVER-Project",
+    "description": "World of Warcraft tools",
+    "url": "https://github.com/UNIVER-Project"
+  }
 }

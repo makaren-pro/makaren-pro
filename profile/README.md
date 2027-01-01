@@ -1,6 +1,13 @@
-# Profile widgets
+# A year in code
 
-Edit `profile/config.json` for identity, technology lists and linked project descriptions. The profile uses looping GIFs, with standalone SVG versions for reduced motion. The mobile layout applies up to 720 px. All artwork is rendered locally.
+The press cycles through seven ways to total a year of GitHub contributions. The selected piece of type, source example, flywheel and printed impression share a single timeline. The number printed on the sheet matches the total on the engraved note below it.
+
+## What the numbers mean
+
+- The input called `days` (or `$days` in PHP) is an array of 365 daily contribution counts. The snippets in [programs.json](programs.json) illustrate the sum. The renderer uses the same calendar to calculate the result in Python.
+- The active-day count includes dates with at least one contribution. The chart uses the latest 364 days in 52 equal seven-day periods. The red dot marks the maximum and the red dates show that period.
+- The languages come from [config.json](config.json). Every example uses the same input. A language's position in the cycle carries no usage or proficiency claim.
+- The checked-in proof uses the [public calendar](https://github.com/users/makaren-pro/contributions) for 2 January 2026 through 1 January 2027, including the partial final day.
 
 ## Build and preview
 
@@ -15,15 +22,16 @@ python -m profile.qa_visual
 python -m unittest discover -s profile/tests -v
 ```
 
-The full build reads the GitHub contribution calendar using `GITHUB_TOKEN`, falling back to `METRICS_TOKEN` for access errors. Use `--snapshot path/to/calendar.json` to save a local copy. To render offline, pass `--data-file path/to/calendar.json`. Visual QA and tests work offline after installing the dependencies. QA stores screenshots under `qa-artifacts/profile`.
+The generator reads the contribution calendar using `GITHUB_TOKEN`, falling back to `METRICS_TOKEN` on access errors. Save a calendar with `--snapshot path/to/calendar.json`. To render offline, pass `--data-file path/to/calendar.json`. Tests and visual QA run offline after setup. Screenshots go to `qa-artifacts/profile`.
 
-## Data and publishing
+The masthead links to the website and the seal links to UNIVER. The press changes languages automatically. The three GIFs have full-color PNG alternatives for reduced motion and separate mobile layouts at 720 px and below.
 
-- Totals cover 365 calendar days. The chart and peak use 52 consecutive seven-day periods ending on the last day of the snapshot. Its animation selects the peak and shows results for the latest eight weeks. The active-days ring uses 365 as the denominator.
-- The language list is curated. The highlighted filenames illustrate extensions for the selected language. Selection order and duration do not represent usage or proficiency.
-- The checked-in calendar preview uses the public GitHub contribution calendar for makaren-pro from 2 January 2026 through 1 January 2027. The live README reads the eight calendar variants from the `profile-activity` branch. All other images come from `dist/` in this repository.
-- Pull requests validate local assets without publishing. On the main branch the scheduled build, pushes and manual runs regenerate only the calendar, validate all images, and publish the calendar files. The previous calendar stays visible if rendering or QA fails.
+## Publishing
 
-## Typography
+The README uses the masthead and seal from `dist/`. The press comes from `profile-activity` so daily updates leave the source branch alone. The main-branch workflow regenerates only the four press files, validates the complete profile, then publishes them. Pull requests validate the committed proof without publishing.
 
-The generator outlines display lettering from [Anton](https://github.com/google/fonts/tree/main/ofl/anton) and [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald). The two original font files and their SIL Open Font License texts are in `profile/fonts/`. Other text uses system fonts.
+## Artwork
+
+- [press.png](art/press.png) is an original ImageGen illustration created for this profile. [press.py](press.py) draws the moving mechanism, the paper impressions, the type and the chart.
+- [univer.png](art/univer.png) is the original [UNIVER-Project organization avatar](https://avatars.githubusercontent.com/u/231749927?v=4). The renderer places it over an animated guilloche surround.
+- [Bodoni Moda](https://github.com/google/fonts/tree/main/ofl/bodonimoda) and [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald) are distributed with their SIL Open Font License texts in `profile/fonts/`.

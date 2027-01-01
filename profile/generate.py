@@ -21,12 +21,12 @@ from .github_data import (
     fetch_contributions,
     load_contributions,
 )
+from .press import PROGRAMS
 from .render import render_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = Path(__file__).with_name("config.json")
 README = ROOT / "README.md"
-SAFE_SYSTEM_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def load_config(path: Path) -> dict[str, object]:
@@ -39,7 +39,7 @@ def load_config(path: Path) -> dict[str, object]:
         raise ContributionDataError("Profile config must be a JSON object")
     identity = config.get("identity")
     capabilities = config.get("capabilities")
-    systems = config.get("connected_systems")
+    org = config.get("organization")
     required_identity = {
         "handle",
         "github_username",
@@ -76,38 +76,16 @@ def load_config(path: Path) -> dict[str, object]:
     ):
         raise ContributionDataError("Profile identity fields must be non-empty strings")
     _validate_https_url(str(identity["site_url"]), "Site")
-    if not isinstance(systems, list):
-        raise ContributionDataError("connected_systems must be a list")
-    ids: set[str] = set()
-    for system in systems:
-        if (
-            not isinstance(system, dict)
-            or not {"id", "kind", "name", "url", "description"}.issubset(system)
-            or set(system) - {"id", "kind", "name", "url", "description", "status"}
-        ):
-            raise ContributionDataError(
-                "Every connected system needs id, kind, name, url, and description"
-            )
-        for field in ("id", "kind", "name", "url", "description"):
-            if not isinstance(system[field], str) or not system[field]:
-                raise ContributionDataError(
-                    f"Connected system {field} must be a non-empty string"
-                )
-        if "status" in system and (
-            not isinstance(system["status"], str) or not system["status"]
-        ):
-            raise ContributionDataError(
-                "Connected system status must be a non-empty string when provided"
-            )
-        system_id = str(system["id"])
-        if not SAFE_SYSTEM_ID.fullmatch(system_id):
-            raise ContributionDataError(
-                "Connected system id must be a lowercase kebab-case slug"
-            )
-        if system_id in ids:
-            raise ContributionDataError("Connected system ids must be unique")
-        ids.add(system_id)
-        _validate_https_url(str(system["url"]), "Connected system")
+    if not re.fullmatch(r"[a-zA-Z0-9-]+", identity["github_username"]):
+        raise ContributionDataError("Invalid GitHub username")
+    if set(capabilities["languages"]) != set(PROGRAMS):
+        raise ContributionDataError("Languages must match the seven print programs")
+    if not isinstance(org, dict) or not all(
+        isinstance(org.get(field), str) and org[field].strip()
+        for field in ("name", "description", "url")
+    ):
+        raise ContributionDataError("Organization details are incomplete")
+    _validate_https_url(org["url"], "Organization")
     return config
 
 
@@ -127,29 +105,18 @@ def profile_asset_base(config: Mapping[str, object]) -> str:
     return f"https://raw.githubusercontent.com/{username}/{username}/profile-activity/"
 
 
-def _picture(stem, alt, *, theme=False, link=None):
-    """Match reduced motion before choosing the animated fallback."""
-    lines = ["<picture>"]
-    for ext in ("svg", "gif"):
-        for mobile in (True, False):
-            for dark in (True, False) if theme else (False,):
-                conditions = []
-                if ext == "svg":
-                    conditions.append("(prefers-reduced-motion: reduce)")
-                if mobile:
-                    conditions.append("(max-width: 720px)")
-                if dark:
-                    conditions.append("(prefers-color-scheme: dark)")
-                variant = ("-dark" if dark else "-light") if theme else ""
-                url = stem + variant + ("-mobile" if mobile else "") + "." + ext
-                if conditions:
-                    media = " and ".join(conditions)
-                    lines.append(f'  <source media="{media}" srcset="{url}" />')
-                else:
-                    lines.append(
-                        f'  <img src="{url}" width="100%" alt="{escape(alt)}" />'
-                    )
-    lines.append("</picture>")
+def _picture(stem, alt, link=None):
+    """Use one continuous palette, including when GitHub changes its theme."""
+    mobile = "(max-width: 720px)"
+    reduced = "(prefers-reduced-motion: reduce)"
+    lines = [
+        "<picture>",
+        f'  <source media="{reduced} and {mobile}" srcset="{stem}-mobile.png" />',
+        f'  <source media="{reduced}" srcset="{stem}.png" />',
+        f'  <source media="{mobile}" srcset="{stem}-mobile.gif" />',
+        f'  <img src="{stem}.gif" width="100%" alt="{escape(alt)}" />',
+        "</picture>",
+    ]
     if link:
         lines.insert(0, f'<a href="{escape(link)}">')
         lines.append("</a>")
@@ -159,28 +126,32 @@ def _picture(stem, alt, *, theme=False, link=None):
 def render_readme(config):
     identity = config["identity"]
     skills = config["capabilities"]
-    description = " · ".join(
+    org = config["organization"]
+    profile = " · ".join(
         identity[key] for key in ("handle", "role", "focus", "location", "site")
     )
-    technologies = ". ".join(", ".join(items) for items in skills.values())
-    blocks = [
-        _picture("dist/cover", description, link=identity["site_url"]),
-        _picture(
-            profile_asset_base(config) + "activity",
-            "GitHub activity over 365 days and weekly contributions for the last 52 weeks",
-            theme=True,
-        ),
-        _picture("dist/stack", "Tech stack — " + technologies, theme=True),
-    ]
-    for system in config["connected_systems"]:
-        blocks.append(
-            _picture(
-                "dist/ticket-" + system["id"],
-                system["name"] + " · " + system["description"],
-                link=system["url"],
-            )
+    languages = ", ".join(skills["languages"])
+    tools = ", ".join(
+        item for k, items in skills.items() if k != "languages" for item in items
+    )
+    description = (
+        f"A year in code. Seven ways to add up 365 days of GitHub contributions using {languages}. "
+        f"The printed note shows the total, active days and the peak of 52 weeks. Tools include {tools}."
+    )
+    return (
+        "\n\n".join(
+            [
+                _picture("dist/masthead", profile, identity["site_url"]),
+                _picture(profile_asset_base(config) + "press", description),
+                _picture(
+                    "dist/univer",
+                    org["name"] + " · " + org["description"] + " · GitHub organization",
+                    org["url"],
+                ),
+            ]
         )
-    return "\n\n".join(blocks) + "\n"
+        + "\n"
+    )
 
 
 def sync_readme(
@@ -237,7 +208,7 @@ def generate(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate animated GIF and reduced-motion SVG profile assets"
+        description="Generate animated GIF and reduced-motion PNG profile assets"
     )
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")

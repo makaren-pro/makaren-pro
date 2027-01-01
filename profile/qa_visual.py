@@ -1,4 +1,4 @@
-"""Exercise the profile as images in Chromium, then verify the GIFs and static SVGs."""
+"""Validate the animated print and its static PNG alternatives in Chromium."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import argparse
 import json
 from itertools import product
 from pathlib import Path
-from xml.etree import ElementTree
 
 from PIL import Image, ImageSequence
 from playwright.sync_api import Page, Route, sync_playwright
@@ -15,22 +14,22 @@ from .generate import DEFAULT_CONFIG, load_config, profile_asset_base
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://profile.test"
-TYPES = {".svg": "image/svg+xml", ".gif": "image/gif"}
+TYPES = {".png": "image/png", ".gif": "image/gif"}
+PIECES = ("masthead", "press", "univer")
 
 
 def _readme_html(base_url: str, theme: str) -> str:
     background = "#0d1117" if theme == "dark" else "#ffffff"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     output = profile_asset_base(load_config(DEFAULT_CONFIG))
-    static = output.removesuffix("profile-activity/") + "main/dist/"
-    readme = readme.replace(output, "dist/").replace(static, "dist/")
+    readme = readme.replace(output, "dist/")
     if "https://raw.githubusercontent.com/" in readme:
         raise RuntimeError("README contains an unexpected remote asset")
     return f"""<!doctype html><meta charset="utf-8"><base href="{base_url}/">
     <style>
       body {{ margin: 0; background: {background} }}
-      main {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1000px; margin: auto; padding: 12px }}
-      p {{ margin: 0 }}
+      main {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; max-width: 1000px; margin: auto; padding: 12px }}
+      main > p {{ display: contents }}
       picture, img {{ display: block; width: 100%; height: auto }}
     </style><main>{readme}</main>"""
 
@@ -49,10 +48,14 @@ def _serve_asset(route: Route) -> None:
         route.abort()
 
 
-def _inspect_gif(name: str) -> dict[str, int]:
+def _inspect_pair(name: str) -> dict[str, int]:
     path = ROOT / "dist" / name
-    svg = ElementTree.parse(path.with_suffix(".svg")).getroot()
-    size = int(svg.attrib["width"]), int(svg.attrib["height"])
+    still = path.with_suffix(".png")
+    with Image.open(still) as image:
+        if image.format != "PNG" or image.n_frames != 1 or image.is_animated:
+            raise RuntimeError(f"{still.name} must be a static, single-frame PNG")
+        image.load()
+        size = image.size
     with Image.open(path) as image:
         if image.format != "GIF" or image.size != size:
             raise RuntimeError(
@@ -62,36 +65,57 @@ def _inspect_gif(name: str) -> dict[str, int]:
             raise RuntimeError(f"{name} must have multiple frames and loop forever")
         # Compare decoded frames, since identical palette indices can mean different colors.
         first = image.convert("RGBA").tobytes()
-        if not any(
-            frame.convert("RGBA").tobytes() != first
-            for frame in ImageSequence.Iterator(image)
-        ):
+        changed = False
+        for frame in ImageSequence.Iterator(image):
+            frame.load()
+            if not changed and frame.convert("RGBA").tobytes() != first:
+                changed = True
+        if not changed:
             raise RuntimeError(f"{name} has no visible frame changes")
         return {"width": image.width, "height": image.height, "frames": image.n_frames}
 
 
-def _inspect_svg(page: Page, name: str) -> None:
-    page.goto(f"{ORIGIN}/dist/{name}")
-    overflow = page.evaluate("""() => {
-        const {left, right} = document.documentElement.getBoundingClientRect()
-        return [...document.querySelectorAll("text")].filter(node => {
-            const box = node.getBoundingClientRect()
-            return box.width && (box.left < left - 1 || box.right > right + 1)
-        }).map(node => node.textContent)
+def _check_layout(page: Page, width: int, motion: str) -> None:
+    suffix = ("-mobile" if width <= 720 else "") + (
+        ".png" if motion == "reduce" else ".gif"
+    )
+    expected = [piece + suffix for piece in PIECES]
+    images = page.locator("main picture img").evaluate_all("""async images => {
+        await Promise.all(images.map(img => img.decode()))
+        return images.map(img => {
+            const box = img.getBoundingClientRect()
+            return {
+                name: new URL(img.currentSrc).pathname.split("/").pop(),
+                link: img.closest("a")?.href ?? "",
+                width: box.width, top: box.top, bottom: box.bottom
+            }
+        })
     }""")
-    if overflow:
-        raise RuntimeError(f"{name} clips text: {overflow}")
-
-    if page.evaluate("""() => document.getAnimations().length > 0 ||
-        !!document.querySelector("animate, animateMotion, animateTransform, set")"""):
-        raise RuntimeError(f"{name} animates with reduced motion enabled")
+    loaded = [img["name"] for img in images]
+    if loaded != expected:
+        raise RuntimeError(f"{width}px {motion} loaded {loaded}, expected {expected}")
+    if (
+        images[0]["link"].rstrip("/") != "https://makaren.pro"
+        or images[-1]["link"].rstrip("/") != "https://github.com/UNIVER-Project"
+    ):
+        raise RuntimeError("The masthead or organization links are incorrect")
+    if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+        raise RuntimeError(f"README overflows horizontally at {width}px")
+    for image in images:
+        if image["width"] != width - 24 or image["top"] >= image["bottom"]:
+            raise RuntimeError(f"{image['name']} does not fill the page column")
+    for before, after in zip(images, images[1:]):
+        if abs(after["top"] - before["bottom"] - 5) > 0.5:
+            raise RuntimeError(f"Unexpected gap before {after['name']}")
 
 
 def run(output_dir: Path) -> dict[str, object]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    systems = load_config(DEFAULT_CONFIG)["connected_systems"]
     captures = []
     gifs = {}
+    for piece, suffix in product(PIECES, (".gif", "-mobile.gif")):
+        name = piece + suffix
+        gifs[name] = _inspect_pair(name)
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
         for theme, width, motion in product(
             ("dark", "light"), (1000, 390, 320), ("no-preference", "reduce")
@@ -103,32 +127,10 @@ def run(output_dir: Path) -> dict[str, object]:
             )
             page.route("**/*", _serve_asset)
             page.set_content(_readme_html(ORIGIN, theme))
-            suffix = ("-mobile" if width <= 720 else "") + (
-                ".svg" if motion == "reduce" else ".gif"
-            )
-            expected = [
-                "cover" + suffix,
-                f"activity-{theme}{suffix}",
-                f"stack-{theme}{suffix}",
-                *(f"ticket-{system['id']}{suffix}" for system in systems),
-            ]
-            loaded = page.locator("img").evaluate_all("""images => images.map(img =>
-                img.naturalWidth && img.naturalHeight
-                    ? new URL(img.currentSrc).pathname.split("/").pop() : null)""")
-            if loaded != expected:
-                raise RuntimeError(
-                    f"{theme} at {width}px loaded {loaded}, expected {expected}"
-                )
-            if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
-                raise RuntimeError(f"README overflows horizontally at {width}px")
+            _check_layout(page, width, motion)
             path = output_dir / f"{theme}-{width}-{motion}.png"
             page.locator("main").screenshot(path=path)
             captures.append(path.name)
-            for name in expected:
-                if motion == "reduce":
-                    _inspect_svg(page, name)
-                elif name not in gifs:
-                    gifs[name] = _inspect_gif(name)
             page.close()
 
     summary = {"screenshots": len(captures), "files": captures, "gifs": gifs}

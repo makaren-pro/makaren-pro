@@ -1,0 +1,9 @@
+{
+  "C#": "int total = days.Sum();",
+  "Go": "total := 0\nfor _, n := range days {\n    total += n\n}",
+  "Rust": "let total: u32 = days\n    .iter()\n    .sum();",
+  "Python": "total = sum(days)",
+  "JavaScript": "const total = days.reduce(\n    (sum, n) => sum + n, 0\n);",
+  "PHP": "$total = array_sum($days);",
+  "Lua": "local total = 0\nfor _, n in ipairs(days) do\n    total = total + n\nend"
+}
