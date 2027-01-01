@@ -18,15 +18,18 @@ from .drawing import (
 )
 
 
-def _wires(w, h, phase):
-    # A quiet row of telephone lines behind the address. A small flock
-    # crosses the open sky, leaving the foreground lettering unobstructed.
-    birds = []
-    for dx, dy, i in ((0, 0, 0), (-24, 7, 1), (-51, -3, 2)):
-        lift = round(4 * sin(phase * 8 * pi + i * 1.6), 2)
-        birds.append(
-            f'<path transform="translate({dx} {dy})" d="M-9 {lift}Q-4 {lift - 2} 0 2Q3 {lift - 2} 9 {lift - 1}Q3 {lift} 0 5Q-4 {lift} -9 {lift}"/>'
-        )
+def _ticket(mobile):
+    """The cut and perforation echo the organization pass below the skyline."""
+    x, y, scale = (24, 31, 0.77) if mobile else (32, 40, 1.04)
+    return f"""
+    <g id="code-pass" transform="translate({x} {y}) scale({scale}) rotate(-12 39 22)">
+      <path fill="{TEXT}" d="M4 0H54a4 4 0 0 0 8 0H74Q78 0 78 4V17a6 6 0 0 0 0 12V42Q78 46 74 46H62a4 4 0 0 0-8 0H4Q0 46 0 42V29a6 6 0 0 0 0-12V4Q0 0 4 0Z"/>
+      <path d="M58 7V39" stroke="{BLACK}" stroke-width="2.4" stroke-dasharray="4.6 4.6"/>
+      <path d="M21.5 13.5 11 23 21.5 32.5M40.5 13.5 51 23 40.5 32.5M37 9 25 37" fill="none" stroke="{BLACK}" stroke-width="4.8" stroke-linejoin="miter"/>
+    </g>"""
+
+
+def _wires(w, h):
     return f"""
     <g transform="translate({w - 270} 0)">
       <g fill="none" stroke="#363635" stroke-width="1.25">
@@ -36,9 +39,6 @@ def _wires(w, h, phase):
       <path d="M133 10H140L159 {h}H149ZM110 19L163 13V18L111 25Z" fill="#30302d"/>
       <path d="M119 14v10M152 12v8M128 13v10" stroke="#393936" stroke-width="4"/>
       <path d="M3 {h}v-14h28v-11h14v11h10V91h43v-7h34v11h22V79h50V53h20V41h17v24h30V{h}Z" fill="#1e1e1d"/>
-      <g fill="#61615d" opacity="{max(0, sin(pi * phase)):.2f}" transform="translate({-55 + phase * 183:.1f} {79 - 29 * phase:.1f}) scale(.7)">
-       {"".join(birds)}
-      </g>
     </g>"""
 
 
@@ -48,7 +48,6 @@ def masthead(identity, mobile, phase=0):
     name = identity["handle"].upper()
     role = identity["focus"]
     place = identity["location"]
-    size = 66 if mobile else 88
     label_x = 98 if mobile else 134
     site_x = w - (174 if mobile else 206)
     site_y = 46 if mobile else 61
@@ -69,8 +68,8 @@ def masthead(identity, mobile, phase=0):
         f"""
     <defs><clipPath id="frame">{rect(1, 1, w - 2, h - 2, "white", 9)}</clipPath></defs>
     {card(w, h, "#0b0b0b")}
-    <g clip-path="url(#frame)">{_wires(w, h, phase) if not mobile else ""}</g>
-    {image("bird", 22 if mobile else 29, 13 if mobile else 17, size)}
+    <g clip-path="url(#frame)">{_wires(w, h) if not mobile else ""}</g>
+    {_ticket(mobile)}
     {text(label_x, 64 if mobile else 84, name, 43 if mobile else 55, "#ffffff", family="Anton", space=0.7, limit=204 if mobile else 239)}
     {subtitle}
     <g transform="translate({site_x} {site_y})">

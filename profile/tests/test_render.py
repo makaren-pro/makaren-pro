@@ -16,7 +16,7 @@ from profile.generate import (
     sync_readme,
 )
 from profile.github_data import aggregate_weeks, compute_metrics, normalize_days
-from profile.links import univer
+from profile.links import masthead, univer
 from profile.marks import MARKS
 from profile.overview import TOOLS, overview
 from profile.render import scenes, timeline
@@ -70,6 +70,12 @@ class DashboardTests(unittest.TestCase):
             [name for name, _ in scenes(self.config, self.days, self.metrics, True)],
             ["overview", "overview-mobile"],
         )
+
+    def test_masthead_uses_the_vector_ticket_in_both_layouts(self):
+        for mobile in (False, True):
+            root = ET.fromstring(masthead(self.config["identity"], mobile))
+            self.assertIsNotNone(root.find('.//*[@id="code-pass"]'))
+            self.assertIsNone(root.find(".//{*}image"))
 
     def test_original_univer_crest_embedded_intact(self):
         for mobile in (True, False):

@@ -29,6 +29,6 @@ The README uses the masthead and organization pass from `dist/`. The overview co
 
 ## Artwork
 
-- [bird.png](art/bird.png) is an original two-tone emblem created for Makaren with ImageGen. The skyline, rooftop sign, paper pass and animations are drawn in code.
+- The [code ticket](links.py) echoes the perforated UNIVER pass. The mark, skyline, rooftop sign and animations are drawn in code.
 - [univer.png](art/univer.png) is the original [UNIVER-Project organization avatar](https://avatars.githubusercontent.com/u/231749927?v=4), embedded without recoloring.
 - [Anton](https://github.com/google/fonts/tree/main/ofl/anton), [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald), [Onest](https://github.com/google/fonts/tree/main/ofl/onest) and [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) are distributed with their SIL Open Font License texts in `profile/fonts/`.
