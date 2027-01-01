@@ -1,4 +1,4 @@
-"""Command-line entry point for Makaren Signal asset generation."""
+"""Command-line entry point for profile asset generation."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlparse
 
-from .geometry import DEFAULT_SEED, generate_m_core
 from .github_data import (
     ContributionDataError,
     aggregate_weeks,
@@ -22,19 +21,12 @@ from .github_data import (
     fetch_contributions,
     load_contributions,
 )
-from .render import render_all, system_asset_stem
-
+from .marks import MARKS
+from .render import render_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = Path(__file__).with_name("config.json")
 README = ROOT / "README.md"
-SYSTEMS_MARKERS = ("<!-- CONNECTED_SYSTEMS:START -->", "<!-- CONNECTED_SYSTEMS:END -->")
-FOOTER_MARKERS = ("<!-- IDENTITY_FOOTER:START -->", "<!-- IDENTITY_FOOTER:END -->")
-SAFE_SYSTEM_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*$")
-RAW_SIGNAL_ASSET_BASE = re.compile(
-    r"https://raw\.githubusercontent\.com/[^/\s\"']+/[^/\s\"']+/output/"
-    r"(?=signal-[^\s\"']+\.svg)"
-)
 
 
 def load_config(path: Path) -> dict[str, object]:
@@ -47,72 +39,52 @@ def load_config(path: Path) -> dict[str, object]:
         raise ContributionDataError("Profile config must be a JSON object")
     identity = config.get("identity")
     capabilities = config.get("capabilities")
-    systems = config.get("connected_systems")
+    org = config.get("organization")
     required_identity = {
         "handle",
         "github_username",
         "role",
         "focus",
         "location",
-        "site",
-        "site_url",
     }
     if not isinstance(identity, dict) or not required_identity.issubset(identity):
         raise ContributionDataError("Profile identity is incomplete")
     if not isinstance(capabilities, dict) or list(capabilities) != [
-        "backend",
-        "frontend",
+        "languages",
+        "frameworks",
         "data",
         "platform",
     ]:
         raise ContributionDataError(
-            "Capabilities must define backend, frontend, data, and platform in order"
+            "Capabilities must define languages, frameworks, data, and platform in order"
         )
     if not all(
-        isinstance(items, list) and all(isinstance(item, str) for item in items)
+        isinstance(items, list)
+        and items
+        and all(isinstance(item, str) and item.strip() for item in items)
+        and len(items) == len(set(items))
         for items in capabilities.values()
     ):
         raise ContributionDataError(
-            "Every capability must be a list of technology names"
+            "Each category must list unique, non-empty technology names"
         )
     if not all(
         isinstance(identity[field], str) and identity[field]
         for field in required_identity
     ):
         raise ContributionDataError("Profile identity fields must be non-empty strings")
-    _validate_https_url(str(identity["site_url"]), "Site")
-    if not isinstance(systems, list):
-        raise ContributionDataError("connected_systems must be a list")
-    ids: set[str] = set()
-    for system in systems:
-        if (
-            not isinstance(system, dict)
-            or not {"id", "kind", "name", "url", "description"}.issubset(system)
-            or set(system) - {"id", "kind", "name", "url", "description", "status"}
-        ):
-            raise ContributionDataError(
-                "Every connected system needs id, kind, name, url, and description"
-            )
-        for field in ("id", "kind", "name", "url", "description"):
-            if not isinstance(system[field], str) or not system[field]:
-                raise ContributionDataError(
-                    f"Connected system {field} must be a non-empty string"
-                )
-        if "status" in system and (
-            not isinstance(system["status"], str) or not system["status"]
-        ):
-            raise ContributionDataError(
-                "Connected system status must be a non-empty string when provided"
-            )
-        system_id = str(system["id"])
-        if not SAFE_SYSTEM_ID.fullmatch(system_id):
-            raise ContributionDataError(
-                "Connected system id must be a lowercase kebab-case slug"
-            )
-        if system_id in ids:
-            raise ContributionDataError("Connected system ids must be unique")
-        ids.add(system_id)
-        _validate_https_url(str(system["url"]), "Connected system")
+    if not re.fullmatch(r"[a-zA-Z0-9-]+", identity["github_username"]):
+        raise ContributionDataError("Invalid GitHub username")
+    if set(capabilities["languages"]) != set(MARKS):
+        raise ContributionDataError(
+            "Each of the seven languages needs its own billboard mark"
+        )
+    if not isinstance(org, dict) or not all(
+        isinstance(org.get(field), str) and org[field].strip()
+        for field in ("name", "description", "url")
+    ):
+        raise ContributionDataError("Organization details are incomplete")
+    _validate_https_url(org["url"], "Organization")
     return config
 
 
@@ -129,74 +101,67 @@ def _validate_https_url(value: str, label: str) -> None:
 
 def profile_asset_base(config: Mapping[str, object]) -> str:
     username = str(config["identity"]["github_username"])
-    return f"https://raw.githubusercontent.com/{username}/{username}/output/"
+    return f"https://raw.githubusercontent.com/{username}/{username}/profile-activity/"
 
 
-def _picture(asset_stem: str, alt: str, base: str, version: int = 2) -> str:
-    return "\n".join(
-        [
-            "<picture>",
-            f'  <source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset="{base}{asset_stem}-dark-mobile.svg?v={version}" />',
-            f'  <source media="(max-width: 480px) and (prefers-color-scheme: light)" srcset="{base}{asset_stem}-light-mobile.svg?v={version}" />',
-            f'  <source media="(prefers-color-scheme: dark)" srcset="{base}{asset_stem}-dark.svg?v={version}" />',
-            f'  <source media="(prefers-color-scheme: light)" srcset="{base}{asset_stem}-light.svg?v={version}" />',
-            f'  <img src="{base}{asset_stem}-light.svg?v={version}" width="100%" alt="{escape(alt, quote=True)}" />',
-            "</picture>",
-        ]
-    )
+def _picture(stem, alt, link=None):
+    """Use one continuous palette, including when GitHub changes its theme."""
+    mobile = "(max-width: 720px)"
+    reduced = "(prefers-reduced-motion: reduce)"
+    lines = [
+        "<picture>",
+        f'  <source media="{reduced} and {mobile}" srcset="{stem}-mobile.png" />',
+        f'  <source media="{reduced}" srcset="{stem}.png" />',
+        f'  <source media="{mobile}" srcset="{stem}-mobile.gif" />',
+        f'  <img src="{stem}.gif" width="100%" alt="{escape(alt)}" />',
+        "</picture>",
+    ]
+    if link:
+        lines.insert(0, f'<a href="{escape(link)}">')
+        lines.append("</a>")
+    return "\n".join(lines)
 
 
-def connected_systems_block(config: Mapping[str, object]) -> str:
-    systems = list(config["connected_systems"])
-    base = profile_asset_base(config)
-    blocks = [_picture("signal-systems-header", "Makaren connected systems", base)]
-    for system in systems:
-        name = str(system["name"])
-        url = escape(str(system["url"]), quote=True)
-        picture = _picture(system_asset_stem(str(system["id"])), name, base)
-        blocks.append(
-            f'<a href="{url}" aria-label="Open {escape(name, quote=True)}" title="Open {escape(name, quote=True)}">\n{picture}\n</a>'
-        )
-    return "\n\n".join(blocks)
-
-
-def identity_footer_block(config: Mapping[str, object]) -> str:
+def render_readme(config):
     identity = config["identity"]
-    site = escape(str(identity["site"]).upper())
-    site_url = escape(str(identity["site_url"]), quote=True)
-    location = escape(str(identity["location"]).upper())
-    return f'<div align="center">\n  <sub>\n    <a href="{site_url}">{site}</a>\n    · SOFTWARE ENGINEERING · {location}\n  </sub>\n</div>'
-
-
-def _replace_marker_block(source: str, markers: tuple[str, str], content: str) -> str:
-    start, end = markers
-    pattern = re.compile(f"({re.escape(start)})(.*?)(\\n{re.escape(end)})", re.DOTALL)
-    result, count = pattern.subn(
-        lambda match: f"{match.group(1)}\n{content}{match.group(3)}", source
+    skills = config["capabilities"]
+    org = config["organization"]
+    profile = " · ".join(
+        identity[key] for key in ("handle", "role", "focus", "location")
     )
-    if count != 1:
-        raise ContributionDataError(
-            f"README must contain exactly one {start} marker block"
+    languages = ", ".join(skills["languages"])
+    tools = ", ".join(
+        item for k, items in skills.items() if k != "languages" for item in items
+    )
+    description = (
+        "GitHub activity over 365 days. Each building is a month and each lit window is an active day. "
+        f"Languages — {languages}. Tools — {tools}."
+    )
+    return (
+        "\n\n".join(
+            [
+                _picture("dist/night", profile),
+                _picture(profile_asset_base(config) + "overview", description),
+                _picture(
+                    "dist/univer",
+                    org["name"] + " · " + org["description"] + " · GitHub organization",
+                    org["url"],
+                ),
+            ]
         )
-    return result
+        + "\n"
+    )
 
 
 def sync_readme(
     config_path: Path = DEFAULT_CONFIG, readme_path: Path = README, check: bool = False
 ) -> bool:
-    config = load_config(config_path)
+    updated = render_readme(load_config(config_path))
     current = readme_path.read_text(encoding="utf-8")
-    updated = RAW_SIGNAL_ASSET_BASE.sub(profile_asset_base(config), current)
-    updated = _replace_marker_block(
-        updated, SYSTEMS_MARKERS, connected_systems_block(config)
-    )
-    updated = _replace_marker_block(
-        updated, FOOTER_MARKERS, identity_footer_block(config)
-    )
     if check:
         return current == updated
     if current != updated:
-        readme_path.write_text(updated, encoding="utf-8")
+        readme_path.write_text(updated, encoding="utf-8", newline="\n")
     return True
 
 
@@ -207,6 +172,7 @@ def generate(
     end_date: date | None = None,
     snapshot_path: Path | None = None,
     environ: Mapping[str, str] | None = None,
+    activity_only: bool = False,
 ) -> dict[str, object]:
     config = load_config(config_path)
     username = str(config["identity"]["github_username"])
@@ -217,11 +183,10 @@ def generate(
     )
     weeks = aggregate_weeks(days)
     metrics = compute_metrics(days, weeks)
-    geometry = generate_m_core(365, DEFAULT_SEED)
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="makaren-signal-") as temporary:
-        staged = render_all(Path(temporary), config, days, weeks, metrics, geometry)
+    with tempfile.TemporaryDirectory(dir=output_dir) as temporary:
+        staged = render_all(Path(temporary), config, days, metrics, activity_only)
         for source in staged:
             os.replace(source, output_dir / source.name)
 
@@ -235,15 +200,14 @@ def generate(
         "total_contributions": metrics.total_contributions,
         "active_days": metrics.active_days,
         "peak_week": metrics.peak_week.total_contributions,
-        "signal_id": metrics.signal_id,
         "date_range": f"{metrics.start.isoformat()}..{metrics.end.isoformat()}",
-        "assets": len(list(output_dir.glob("signal-*.svg"))),
+        "assets": len(staged),
     }
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate Makaren Signal profile SVG assets"
+        description="Generate animated GIF and reduced-motion PNG profile assets"
     )
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
@@ -251,6 +215,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--today", type=date.fromisoformat)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--sync-readme", action="store_true")
+    parser.add_argument("--activity-only", action="store_true")
     parser.add_argument("--check-readme", action="store_true")
     return parser.parse_args()
 
@@ -275,6 +240,7 @@ def main() -> int:
             args.data_file,
             args.today,
             args.snapshot,
+            activity_only=args.activity_only,
         )
     except ContributionDataError as exc:
         print(f"error: {exc}", file=os.sys.stderr)

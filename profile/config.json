@@ -1,27 +1,43 @@
 {
   "identity": {
-    "handle": "makaren",
+    "handle": "Makaren",
     "github_username": "makaren-pro",
-    "role": "Software Engineer · Full-stack Developer",
-    "focus": ".NET · Web · Python",
-    "location": "Europe",
-    "site": "makaren.pro",
-    "site_url": "https://makaren.pro"
+    "role": "Software Engineer",
+    "focus": "Full-stack developer",
+    "location": "Europe"
   },
   "capabilities": {
-    "backend": [".NET", "C#", "Python", "Node.js", "PHP", "Lua"],
-    "frontend": ["React", "JavaScript", "Tailwind CSS"],
-    "data": ["PostgreSQL", "MySQL", "InterSystems Caché"],
-    "platform": ["Docker", "Linux", "macOS", "Windows", "Git"]
+    "languages": [
+      "C#",
+      "Go",
+      "Rust",
+      "Python",
+      "JavaScript",
+      "PHP",
+      "Lua"
+    ],
+    "frameworks": [
+      ".NET",
+      "Node.js",
+      "React",
+      "Tailwind CSS"
+    ],
+    "data": [
+      "PostgreSQL",
+      "MySQL",
+      "InterSystems Caché"
+    ],
+    "platform": [
+      "Docker",
+      "Linux",
+      "macOS",
+      "Windows",
+      "Git"
+    ]
   },
-  "connected_systems": [
-    {
-      "id": "univer-project",
-      "kind": "organization",
-      "name": "UNIVER-Project",
-      "url": "https://github.com/UNIVER-Project",
-      "description": "GitHub organization",
-      "status": "connected"
-    }
-  ]
+  "organization": {
+    "name": "UNIVER-Project",
+    "description": "World of Warcraft tools",
+    "url": "https://github.com/UNIVER-Project"
+  }
 }

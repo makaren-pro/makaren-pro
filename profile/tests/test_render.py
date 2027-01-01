@@ -1,378 +1,214 @@
 from __future__ import annotations
 
-import json
+import hashlib
 import re
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
-from datetime import date, timedelta
+from base64 import b64decode
+from datetime import date
 from pathlib import Path
-
+from profile.encode import gif_encoder
 from profile.generate import (
     DEFAULT_CONFIG,
     README,
-    connected_systems_block,
-    generate,
-    identity_footer_block,
     load_config,
-    profile_asset_base,
+    render_readme,
     sync_readme,
 )
-from profile.github_data import ContributionDay
-from profile.qa_visual import _readme_html
-from profile.render import THEMES, render_system_node, system_asset_stem
+from profile.github_data import aggregate_weeks, compute_metrics, normalize_days
+from profile.links import masthead, univer
+from profile.marks import MARKS
+from profile.overview import TOOLS, overview
+from profile.render import scenes, timeline
+from profile.skyline import by_month, longest_streak
+from xml.etree import ElementTree as ET
+
+from PIL import Image
 
 
-SVG_NS = "{http://www.w3.org/2000/svg}"
+def calendar(count=0):
+    end = date(2026, 12, 31)
+    days = normalize_days([{"date": end, "contributionCount": count}], end)
+    weeks = aggregate_weeks(days)
+    return days, compute_metrics(days, weeks)
 
 
-def fixture_days() -> list[ContributionDay]:
-    start = date(2025, 7, 22)
-    levels = [
-        "NONE",
-        "FIRST_QUARTILE",
-        "SECOND_QUARTILE",
-        "THIRD_QUARTILE",
-        "FOURTH_QUARTILE",
-    ]
-    return [
-        ContributionDay(
-            start + timedelta(days=index),
-            0 if index % 4 else (index % 17) + 1,
-            "NONE" if index % 4 else levels[1 + (index % 4)],
+class DashboardTests(unittest.TestCase):
+    def setUp(self):
+        self.config = load_config(DEFAULT_CONFIG)
+        self.days, self.metrics = calendar(1539)
+
+    def test_profile_links_and_variants(self):
+        markup = render_readme(self.config)
+        self.assertEqual(README.read_text(encoding="utf-8"), markup)
+        self.assertEqual(3, markup.count("<picture>"))
+        self.assertEqual(
+            ["https://github.com/UNIVER-Project"],
+            re.findall(r'<a href="([^"]+)"', markup),
         )
-        for index in range(365)
-    ]
-
-
-class RenderTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.output = Path(self.temporary.name) / "dist"
-        days = fixture_days()
-        fixture = Path(self.temporary.name) / "days.json"
-        fixture.write_text(
-            json.dumps({"days": [day.to_json() for day in days]}), encoding="utf-8"
+        self.assertNotIn("connected_systems", self.config)
+        self.assertNotIn("site_url", self.config["identity"])
+        self.assertNotIn("site", self.config["identity"])
+        self.assertNotRegex(markup.lower(), r"godear|crawlforge|agentkeep")
+        for language in MARKS:
+            self.assertIn(language, markup)
+        names = {
+            url.split("/")[-1]
+            for url in re.findall(r'(?:srcset|src)="([^"]+)"', markup)
+        }
+        expected = {
+            name + "." + ext
+            for name, _ in scenes(self.config, self.days, self.metrics)
+            for ext in ("gif", "png")
+        }
+        self.assertEqual(names, expected)
+        self.assertEqual(
+            {p.name for p in (README.parent / "dist").iterdir() if p.is_file()},
+            expected,
         )
-        self.summary = generate(DEFAULT_CONFIG, self.output, fixture, days[-1].date)
-        self.paths = sorted(self.output.glob("signal-*.svg"))
 
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
+    def test_calendar_refresh_only_renders_the_overview(self):
+        self.assertEqual(
+            [name for name, _ in scenes(self.config, self.days, self.metrics, True)],
+            ["overview", "overview-mobile"],
+        )
 
-    def test_all_dark_light_desktop_and_mobile_assets_exist(self) -> None:
-        self.assertEqual(32, len(self.paths))
-        self.assertEqual(32, self.summary["assets"])
-        for section in ("hero", "capabilities", "history"):
-            for theme in ("dark", "light"):
-                for suffix in ("", "-mobile", "-reduced", "-mobile-reduced"):
-                    self.assertTrue(
-                        (
-                            self.output / f"signal-{section}-{theme}{suffix}.svg"
-                        ).is_file()
-                    )
-        for theme in ("dark", "light"):
-            for suffix in ("", "-mobile"):
-                self.assertTrue(
-                    (
-                        self.output / f"signal-systems-header-{theme}{suffix}.svg"
-                    ).is_file()
-                )
-                self.assertTrue(
-                    (
-                        self.output
-                        / f"signal-system-univer-project-{theme}{suffix}.svg"
-                    ).is_file()
-                )
-
-    def test_svgs_are_accessible_safe_and_numerically_valid(self) -> None:
-        numeric_nonnegative = {"width", "height", "r", "rx", "ry", "stroke-width"}
-        for path in self.paths:
-            source = path.read_text(encoding="utf-8")
-            root = ET.fromstring(source)
-            self.assertEqual(f"{SVG_NS}svg", root.tag)
-            self.assertEqual("100%", root.attrib["width"])
-            self.assertEqual("img", root.attrib["role"])
-            view_box = [float(value) for value in root.attrib["viewBox"].split()]
-            self.assertEqual(4, len(view_box))
-            self.assertGreater(view_box[2], 0)
-            self.assertGreater(view_box[3], 0)
-            self.assertIsNotNone(root.find(f"{SVG_NS}title"))
-            self.assertIsNotNone(root.find(f"{SVG_NS}desc"))
-            lower = source.lower()
-            self.assertTrue(
-                all(line == line.rstrip() for line in source.splitlines()), path
+    def test_header_has_no_link_or_site_caption(self):
+        for mobile in (False, True):
+            root = ET.fromstring(masthead(self.config["identity"], mobile))
+            self.assertIsNone(root.find(".//{*}a"))
+            mark = root.find(".//{*}image")
+            uri = mark.attrib["{http://www.w3.org/1999/xlink}href"]
+            self.assertEqual(
+                b64decode(uri.split(",")[1]),
+                (README.parent / "profile/art/hood.png").read_bytes(),
             )
-            self.assertNotIn("<script", lower)
-            self.assertNotIn("javascript:", lower)
-            self.assertNotIn("base64", lower)
-            self.assertNotIn("<image", lower)
-            self.assertNotIn("foreignobject", lower)
-            self.assertNotRegex(source, r"\b(?:NaN|Infinity|-Infinity)\b")
-            for element in root.iter():
-                self.assertFalse(
-                    any(name.lower().startswith("on") for name in element.attrib)
-                )
-                for name in numeric_nonnegative:
-                    if name in element.attrib and not element.attrib[name].endswith(
-                        "%"
-                    ):
-                        self.assertGreaterEqual(
-                            float(element.attrib[name]), 0, (path, name)
-                        )
+            labels = [n.attrib["aria-label"] for n in root.findall(".//*[@aria-label]")]
+            self.assertEqual(len(labels), 2 if mobile else 3)
+            self.assertIn("MAKAREN", labels)
 
-    def test_hero_contains_365_data_nodes_and_stable_geometry(self) -> None:
-        positions = []
-        for theme in ("dark", "light"):
-            root = ET.parse(self.output / f"signal-hero-{theme}.svg").getroot()
-            nodes = [
-                element
-                for element in root.iter()
-                if "data-node" in element.attrib.get("class", "")
+    def test_original_univer_crest_embedded_intact(self):
+        for mobile in (True, False):
+            doc = ET.fromstring(univer(self.config["organization"], mobile))
+            image = doc.find(".//{*}image")
+            href = image.attrib["{http://www.w3.org/1999/xlink}href"]
+            self.assertTrue(href.startswith("data:image/png;base64,"))
+            original = b64decode(href.split(",")[1])
+            self.assertEqual(
+                hashlib.sha256(original).hexdigest(),
+                "27d902a9dc444549807407a25abd6acad7a28c94a6025f34d865912eabbaa3da",
+            )
+
+    def test_windows_match_every_date_even_during_a_crossfade(self):
+        for end in (date(2024, 3, 1), date(2025, 12, 31), date(2027, 1, 1)):
+            raw = [d.to_json() for d in normalize_days([], end)]
+            for i, day in enumerate(raw):
+                day["contributionCount"] = i % 3
+            days = normalize_days(raw, end)
+            metrics = compute_metrics(days, aggregate_weeks(days))
+            expected = [
+                (d.date.isoformat(), int(d.contribution_count > 0)) for d in days
             ]
-            self.assertEqual(365, len(nodes))
-            positions.append([(node.attrib["cx"], node.attrib["cy"]) for node in nodes])
-        self.assertEqual(positions[0], positions[1])
+            for mobile in (False, True):
+                for fade in (0, 1):
+                    root = ET.fromstring(
+                        overview(
+                            self.config["capabilities"],
+                            days,
+                            metrics,
+                            mobile,
+                            fade=fade,
+                        )
+                    )
+                    windows = root.findall(".//*[@data-date]")
+                    actual = [
+                        (n.get("data-date"), int(n.get("data-lit"))) for n in windows
+                    ]
+                    self.assertEqual(expected, actual)
+                    self.assertEqual(
+                        len([n for n in windows if n.get("fill") != "#262624"]),
+                        metrics.active_days,
+                    )
 
-    def test_history_contains_52_points(self) -> None:
-        root = ET.parse(self.output / "signal-history-dark.svg").getroot()
-        points = [
-            element
-            for element in root.iter()
-            if "weekly-point" in element.attrib.get("class", "")
-        ]
-        self.assertEqual(52, len(points))
+    def test_calendar_grouping_keeps_the_two_partial_januaries_separate(self):
+        days = normalize_days([], date(2027, 1, 1))
+        months = by_month(days)
+        self.assertEqual(len(months), 13)
+        self.assertEqual([len(months[0]), len(months[-1])], [30, 1])
+        self.assertEqual([d for month in months for d in month], days)
 
-    def test_animation_contract_and_reduced_motion_fallback(self) -> None:
-        hero = (self.output / "signal-hero-dark.svg").read_text(encoding="utf-8")
-        history = (self.output / "signal-history-dark.svg").read_text(encoding="utf-8")
-        capabilities = (self.output / "signal-capabilities-dark.svg").read_text(
-            encoding="utf-8"
+    def test_longest_streak_can_cross_year_boundaries(self):
+        end = date(2027, 1, 2)
+        days = normalize_days(
+            [
+                {"date": date, "contributionCount": 3}
+                for date in (
+                    "2026-10-24",
+                    "2026-12-30",
+                    "2026-12-31",
+                    "2027-01-01",
+                    "2027-01-02",
+                )
+            ],
+            end,
         )
-        self.assertIn("prefers-reduced-motion: reduce", hero)
-        self.assertIn("hero-pulse-motion", hero)
-        self.assertIn('data-cycle="5.4s"', hero)
-        self.assertIn('dur="1.15s"', hero)
-        self.assertIn('fill="freeze"', hero)
-        self.assertIn("@keyframes reveal", hero)
-        self.assertIn("animation: none !important", hero)
-        reduced = (self.output / "signal-hero-dark-reduced.svg").read_text(
-            encoding="utf-8"
-        )
-        self.assertGreaterEqual(
-            reduced.count(".motion { display: none !important; }"), 2
-        )
-        self.assertIn('data-week-count="52"', history)
-        self.assertIn('data-animation="cyclic-reveal"', history)
-        self.assertIn('data-build-duration="3.5s"', history)
-        self.assertIn('data-hold-duration="5.0s"', history)
-        self.assertIn('data-collapse-duration="1.2s"', history)
-        self.assertIn('data-pause-duration="0.3s"', history)
-        self.assertIn('data-cycle="10.0s"', history)
-        phases = [3.5, 5.0, 1.2, 0.3]
-        self.assertAlmostEqual(sum(phases), 10.0)
-        self.assertIn('id="history-reveal-clip"', history)
-        self.assertIn('id="history-reveal-width"', history)
-        self.assertIn('values="0;876.00;876.00;0;0"', history)
-        self.assertIn('keyTimes="0;0.35;0.85;0.97;1"', history)
-        self.assertIn('dur="10s"', history)
-        self.assertIn('id="history-scan-front"', history)
-        self.assertNotIn("history-pulse-motion", history)
-        self.assertNotIn("history-pulse-halo-motion", history)
-        self.assertNotIn("history-pulse-trail", history)
-        self.assertNotIn("history-pulse-points-mask", history)
-        self.assertNotIn("animateMotion", history)
-        history_root = ET.fromstring(history)
-        by_id = {
-            element.attrib["id"]: element
-            for element in history_root.iter()
-            if "id" in element.attrib
-        }
-        data = by_id["history-data"]
-        self.assertEqual("url(#history-reveal-clip)", data.attrib["clip-path"])
-        self.assertNotIn("clip-path", by_id["history-baseline"].attrib)
-        self.assertNotIn("clip-path", by_id["history-static"].attrib)
-        data_ids = {
-            element.attrib.get("id")
-            for element in data.iter()
-            if "id" in element.attrib
-        }
-        self.assertTrue(
-            {
-                "history-area",
-                "history-wave",
-                "history-peak-marker",
-                "history-current-marker",
-            }
-            <= data_ids
-        )
-        self.assertEqual(
-            52,
-            sum(
-                "weekly-point" in element.attrib.get("class", "")
-                for element in data.iter()
-            ),
-        )
-        static = by_id["history-static"]
-        self.assertTrue(
-            any(
-                "month-label" in element.attrib.get("class", "")
-                for element in static.iter()
+        self.assertEqual(longest_streak(days), 4)
+        self.assertEqual(longest_streak(normalize_days([], end)), 0)
+
+    def test_independent_animation_cycles_cover_all_data(self):
+        skills = self.config["capabilities"]
+        for end in (date(2027, 1, 1), date(2026, 12, 31)):
+            groups = by_month(normalize_days([], end))
+            steps = list(timeline(groups, skills["languages"]))
+            for name, count in (
+                ("language", 7),
+                ("month", len(groups)),
+                ("tools", len(TOOLS)),
+            ):
+                self.assertEqual({state[name] for state, _ in steps}, set(range(count)))
+            self.assertTrue(all(delay > 0 and delay % 10 == 0 for _, delay in steps))
+            self.assertEqual(sum(delay for _, delay in steps), 2400 * len(groups))
+            self.assertEqual(skills["languages"][steps[0][0]["language"]], "Go")
+
+    def test_every_language_is_legible_in_every_state(self):
+        skills = self.config["capabilities"]
+        for i, language in enumerate(skills["languages"]):
+            root = ET.fromstring(
+                overview(skills, self.days, self.metrics, False, language=i)
             )
-        )
-        reduced_history = (self.output / "signal-history-dark-reduced.svg").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn('data-animation="cyclic-reveal"', reduced_history)
-        self.assertNotIn("history-reveal-clip", reduced_history)
-        self.assertNotIn("<animate", reduced_history)
-        self.assertNotIn("<script", reduced_history.lower())
-        reduced_root = ET.fromstring(reduced_history)
-        reduced_data = next(
-            element
-            for element in reduced_root.iter()
-            if element.attrib.get("id") == "history-data"
-        )
-        self.assertEqual(
-            52,
-            sum(
-                "weekly-point" in element.attrib.get("class", "")
-                for element in reduced_data.iter()
-            ),
-        )
-        self.assertTrue(
-            any(
-                element.attrib.get("id") == "history-area"
-                for element in reduced_data.iter()
-            )
-        )
-        self.assertIn("--draw-duration:.65s", capabilities)
-        cycles = [
-            float(value)
-            for value in re.findall(r'data-cycle="([0-9.]+)s"', hero + history)
-        ]
-        self.assertTrue(cycles)
-        self.assertIn(10.0, cycles)
+            panel = root.find(".//*[@data-language]")
+            self.assertEqual(panel.get("data-language"), language)
+            labels = {n.get("aria-label") for n in panel.iter()}
+            self.assertTrue(set(MARKS).issubset(labels))
+            self.assertIn("1,539", {n.get("aria-label") for n in root.iter()})
 
-    def test_capabilities_keep_python_in_all_variants_without_overflow_text(
-        self,
-    ) -> None:
-        backend = ".NET · C# · Python · Node.js · PHP · Lua"
-        for theme in ("dark", "light"):
-            for suffix in ("", "-mobile", "-reduced", "-mobile-reduced"):
-                source = (
-                    self.output / f"signal-capabilities-{theme}{suffix}.svg"
-                ).read_text(encoding="utf-8")
-                self.assertIn(backend, source)
-                self.assertEqual(1, source.count("Python"))
-                self.assertNotIn("textLength=", source)
-
-    def test_connected_system_assets_use_config_order_and_safe_filename(self) -> None:
-        config = load_config(DEFAULT_CONFIG)
-        config["connected_systems"] = [
-            {
-                "id": "first",
-                "kind": "project",
-                "name": "First",
-                "url": "https://github.com/first",
-                "description": "Project",
-            },
-            {
-                "id": "second",
-                "kind": "organization",
-                "name": "Second",
-                "url": "https://github.com/second",
-                "description": "Organization",
-            },
-        ]
-        svg = render_system_node(config["connected_systems"][0], THEMES["dark"], 0, 2)
-        self.assertEqual("signal-system-first", system_asset_stem("first"))
-        self.assertEqual(1, svg.count('class="system-node"'))
-        self.assertIn("PROJECT", svg)
-        self.assertIn("GITHUB.COM/FIRST", svg)
-        self.assertNotIn("SECOND", svg)
-
-    def test_same_input_is_byte_deterministic(self) -> None:
-        second = Path(self.temporary.name) / "second"
-        days = fixture_days()
-        fixture = Path(self.temporary.name) / "days-2.json"
-        fixture.write_text(
-            json.dumps({"days": [day.to_json() for day in days]}), encoding="utf-8"
-        )
-        generate(DEFAULT_CONFIG, second, fixture, days[-1].date)
-        for path in self.paths:
-            self.assertEqual(path.read_bytes(), (second / path.name).read_bytes())
-
-    def test_readme_systems_are_synced_as_real_links(self) -> None:
-        readme = README.read_text(encoding="utf-8")
-        systems = connected_systems_block(load_config(DEFAULT_CONFIG))
-        self.assertIn(systems, readme)
-        self.assertIn('<a href="https://github.com/UNIVER-Project"', readme)
-        self.assertIn("signal-system-univer-project-dark.svg?v=2", readme)
-        self.assertIn('aria-label="Open UNIVER-Project"', readme)
-        self.assertIn('<a href="https://makaren.pro">MAKAREN.PRO</a>', readme)
-        self.assertNotIn("↗", readme)
-        self.assertEqual(9, readme.count("signal-capabilities-"))
-        self.assertEqual(9, readme.count("signal-history-"))
-        self.assertNotRegex(
-            readme, r"signal-(?:capabilities|history)-[^\" ]+\.svg\?v=(?!3\b)"
-        )
-        self.assertIn("prefers-reduced-motion: reduce", readme)
-        for forbidden in (
-            "typing-svg",
-            "snake",
-            "github-metrics",
-            "skillicons",
-            "visitor",
-            "trophy",
-            "streak",
-        ):
-            self.assertNotIn(forbidden, readme.lower())
-
-    def test_footer_uses_identity_site_and_url_without_arrow(self) -> None:
-        config = load_config(DEFAULT_CONFIG)
-        identity = dict(config["identity"])
-        identity["site"] = "example.test"
-        identity["site_url"] = "https://example.test"
-        config["identity"] = identity
-        footer = identity_footer_block(config)
-        self.assertIn('<a href="https://example.test">EXAMPLE.TEST</a>', footer)
-        self.assertNotIn("↗", footer)
-        self.assertNotIn('target="_blank"', footer)
-
-    def test_readme_sync_is_idempotent(self) -> None:
-        before = README.read_text(encoding="utf-8")
-        self.assertTrue(sync_readme())
-        self.assertEqual(before, README.read_text(encoding="utf-8"))
-        self.assertTrue(sync_readme(check=True))
-
-    def test_readme_sync_updates_every_profile_asset_url(self) -> None:
-        config = load_config(DEFAULT_CONFIG)
-        old_base = profile_asset_base(config)
-        identity = dict(config["identity"])
-        identity["github_username"] = "renamed-user"
-        config["identity"] = identity
-        new_base = profile_asset_base(config)
-
+    def test_sync_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
-            config_path = Path(directory) / "config.json"
-            readme_path = Path(directory) / "README.md"
-            config_path.write_text(json.dumps(config), encoding="utf-8")
-            readme_path.write_text(README.read_text(encoding="utf-8"), encoding="utf-8")
+            path = Path(directory) / "README.md"
+            path.write_text("", encoding="utf-8")
+            self.assertFalse(sync_readme(readme_path=path, check=True))
+            sync_readme(readme_path=path)
+            self.assertTrue(sync_readme(readme_path=path, check=True))
 
-            self.assertFalse(sync_readme(config_path, readme_path, check=True))
-            self.assertTrue(sync_readme(config_path, readme_path))
-            updated = readme_path.read_text(encoding="utf-8")
-            self.assertTrue(sync_readme(config_path, readme_path, check=True))
+    def test_encoder_keeps_still_and_applies_incremental_changes(self):
+        def frame(color):
+            return f'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="10" y="10" width="30" height="30" fill="{color}"/></svg>'
 
-        self.assertNotIn(old_base, updated)
-        self.assertEqual(37, updated.count(new_base))
-
-    def test_visual_qa_localizes_every_profile_asset(self) -> None:
-        html = _readme_html("http://127.0.0.1:9999", "dark")
-        self.assertNotIn("https://raw.githubusercontent.com/", html)
-        self.assertEqual(37, html.count("http://127.0.0.1:9999/dist/"))
-
-
-if __name__ == "__main__":
-    unittest.main()
+        with tempfile.TemporaryDirectory() as directory, gif_encoder() as encode:
+            gif_path = Path(directory) / "proof.gif"
+            still = gif_path.with_suffix(".png")
+            encode(
+                gif_path,
+                [(frame("red"), 300), (frame("red"), 100), (frame("blue"), 500)],
+                still=still,
+            )
+            with Image.open(still) as png:
+                self.assertEqual(png.getpixel((25, 25)), (255, 0, 0, 255))
+            with Image.open(gif_path) as gif:
+                self.assertEqual((gif.n_frames, gif.info["loop"]), (2, 0))
+                for i, expected in enumerate(((255, 0, 0, 255), (0, 0, 255, 255))):
+                    gif.seek(i)
+                    self.assertEqual(gif.info["duration"], 400 + i * 100)
+                    rgba = gif.convert("RGBA")
+                    self.assertEqual(rgba.getpixel((25, 25)), expected)
+                    self.assertEqual(rgba.getpixel((0, 0))[3], 0)

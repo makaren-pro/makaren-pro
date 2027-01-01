@@ -1,1 +1,1 @@
-"""Tests for the Makaren Signal generator."""
+"""Tests for the profile renderer."""

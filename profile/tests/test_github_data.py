@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import unittest
 from datetime import date, timedelta
-from unittest import mock
-
 from profile import github_data
 from profile.github_data import (
     ContributionAccessError,
@@ -12,10 +9,10 @@ from profile.github_data import (
     ContributionDay,
     aggregate_weeks,
     compute_metrics,
-    compute_signal_id,
     fetch_contributions,
     normalize_days,
 )
+from unittest import mock
 
 
 class ContributionDataTests(unittest.TestCase):
@@ -93,7 +90,7 @@ class ContributionDataTests(unittest.TestCase):
         self.assertEqual(days[1].date, weeks[0].start)
         self.assertEqual(days[-1].date, weeks[-1].end)
 
-    def test_metrics_and_signal_id_are_deterministic(self) -> None:
+    def test_metrics_include_first_day_and_compute_weekly_peak(self) -> None:
         days = [
             ContributionDay(
                 self.start + timedelta(days=index),
@@ -106,20 +103,7 @@ class ContributionDataTests(unittest.TestCase):
         metrics = compute_metrics(days, weeks)
         self.assertEqual(9, metrics.total_contributions)
         self.assertEqual(3, metrics.active_days)
-        expected_digest = (
-            hashlib.sha256(
-                ",".join(str(week.total_contributions) for week in weeks).encode(
-                    "ascii"
-                )
-            )
-            .hexdigest()
-            .upper()[:12]
-        )
-        expected = "-".join(
-            expected_digest[index : index + 4] for index in range(0, 12, 4)
-        )
-        self.assertEqual(expected, compute_signal_id(weeks))
-        self.assertRegex(metrics.signal_id, r"^[0-9A-F]{4}(?:-[0-9A-F]{4}){2}$")
+        self.assertEqual(3, metrics.peak_week.total_contributions)
 
     def test_github_token_precedes_metrics_token_and_falls_back(self) -> None:
         raw = [

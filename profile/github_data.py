@@ -1,8 +1,7 @@
-"""GitHub contribution loading and deterministic signal aggregation."""
+"""GitHub contribution loading and calendar aggregation."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import urllib.error
@@ -10,7 +9,6 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Iterable, Mapping, Sequence
-
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 KNOWN_LEVELS = {
@@ -53,11 +51,10 @@ class ContributionWeek:
 
 
 @dataclass(frozen=True)
-class SignalMetrics:
+class ActivityMetrics:
     total_contributions: int
     active_days: int
     peak_week: ContributionWeek
-    signal_id: str
     start: date
     end: date
 
@@ -122,23 +119,16 @@ def aggregate_weeks(days: Sequence[ContributionDay]) -> list[ContributionWeek]:
     return weeks
 
 
-def compute_signal_id(weeks: Sequence[ContributionWeek]) -> str:
-    serialized = ",".join(str(week.total_contributions) for week in weeks)
-    digest = hashlib.sha256(serialized.encode("ascii")).hexdigest().upper()[:12]
-    return "-".join(digest[offset : offset + 4] for offset in range(0, 12, 4))
-
-
 def compute_metrics(
     days: Sequence[ContributionDay], weeks: Sequence[ContributionWeek]
-) -> SignalMetrics:
+) -> ActivityMetrics:
     if len(days) != 365 or len(weeks) != 52:
-        raise ContributionDataError("Signal metrics require 365 days and 52 weeks")
+        raise ContributionDataError("Activity metrics require 365 days and 52 weeks")
     peak = max(weeks, key=lambda week: week.total_contributions)
-    return SignalMetrics(
+    return ActivityMetrics(
         total_contributions=sum(day.contribution_count for day in days),
         active_days=sum(day.contribution_count > 0 for day in days),
         peak_week=peak,
-        signal_id=compute_signal_id(weeks),
         start=days[0].date,
         end=days[-1].date,
     )
@@ -177,7 +167,7 @@ def _fetch_with_token(username: str, start: date, end: date, token: str) -> list
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
-            "User-Agent": "makaren-signal-profile",
+            "User-Agent": "makaren-profile",
         },
         method="POST",
     )
@@ -229,7 +219,7 @@ def fetch_contributions(
 ) -> list[ContributionDay]:
     """Fetch contributions using GITHUB_TOKEN, with METRICS_TOKEN as fallback."""
 
-    env = environ or os.environ
+    env = os.environ if environ is None else environ
     end = end_date or datetime.now(timezone.utc).date()
     start = end - timedelta(days=364)
     tokens: list[str] = []
