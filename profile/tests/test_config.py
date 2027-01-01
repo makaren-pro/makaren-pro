@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from profile.generate import DEFAULT_CONFIG, load_config, profile_asset_base
 from profile.github_data import ContributionDataError
-from profile.press import PROGRAMS
+from profile.marks import MARKS
 
 
 class ConfigTests(unittest.TestCase):
@@ -21,9 +21,9 @@ class ConfigTests(unittest.TestCase):
             profile_asset_base(self.config),
             "https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/",
         )
-        self.assertEqual(set(self.config["capabilities"]["languages"]), set(PROGRAMS))
+        self.assertEqual(set(self.config["capabilities"]["languages"]), set(MARKS))
         self.assertEqual(
-            set(PROGRAMS), {"Python", "C#", "Go", "Rust", "JavaScript", "Lua", "PHP"}
+            set(MARKS), {"Python", "C#", "Go", "Rust", "JavaScript", "Lua", "PHP"}
         )
 
     def assert_rejected(self):
@@ -49,11 +49,11 @@ class ConfigTests(unittest.TestCase):
                     self.config[section][key] = value
                     self.assert_rejected()
 
-    def test_reject_missing_duplicate_or_unknown_program(self):
+    def test_reject_missing_duplicate_or_unknown_language(self):
         for languages in (
             ["Go"],
-            list(PROGRAMS) + ["C#"],
-            list(PROGRAMS) + ["Unknown"],
+            list(MARKS) + ["C#"],
+            list(MARKS) + ["Unknown"],
         ):
             self.config["capabilities"]["languages"] = languages
             self.assert_rejected()

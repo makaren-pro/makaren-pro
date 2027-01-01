@@ -8,10 +8,10 @@
 </a>
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 720px)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/press-mobile.png" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/press.png" />
-  <source media="(max-width: 720px)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/press-mobile.gif" />
-  <img src="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/press.gif" width="100%" alt="A year in code. Seven ways to add up 365 days of GitHub contributions using C#, Go, Rust, Python, JavaScript, PHP, Lua. The printed note shows the total, active days and the peak of 52 weeks. Tools include .NET, Node.js, React, Tailwind CSS, PostgreSQL, MySQL, InterSystems Caché, Docker, Linux, macOS, Windows, Git." />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 720px)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/overview-mobile.png" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/overview.png" />
+  <source media="(max-width: 720px)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/overview-mobile.gif" />
+  <img src="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/overview.gif" width="100%" alt="GitHub activity over 365 days. Each building is a month and each lit window is an active day. Languages — C#, Go, Rust, Python, JavaScript, PHP, Lua. Tools — .NET, Node.js, React, Tailwind CSS, PostgreSQL, MySQL, InterSystems Caché, Docker, Linux, macOS, Windows, Git." />
 </picture>
 
 <a href="https://github.com/UNIVER-Project">

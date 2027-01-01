@@ -17,8 +17,10 @@ from profile.generate import (
 )
 from profile.github_data import aggregate_weeks, compute_metrics, normalize_days
 from profile.links import univer
-from profile.press import FRAMES, PROGRAMS, note, press
-from profile.render import scenes
+from profile.marks import MARKS
+from profile.overview import TOOLS, overview
+from profile.render import scenes, timeline
+from profile.skyline import by_month, longest_streak
 from xml.etree import ElementTree as ET
 
 from PIL import Image
@@ -28,13 +30,13 @@ def calendar(count=0):
     end = date(2026, 12, 31)
     days = normalize_days([{"date": end, "contributionCount": count}], end)
     weeks = aggregate_weeks(days)
-    return weeks, compute_metrics(days, weeks)
+    return days, compute_metrics(days, weeks)
 
 
-class PrintTests(unittest.TestCase):
+class DashboardTests(unittest.TestCase):
     def setUp(self):
         self.config = load_config(DEFAULT_CONFIG)
-        self.weeks, self.metrics = calendar(1539)
+        self.days, self.metrics = calendar(1539)
 
     def test_profile_links_and_variants(self):
         markup = render_readme(self.config)
@@ -46,15 +48,15 @@ class PrintTests(unittest.TestCase):
         )
         self.assertNotIn("connected_systems", self.config)
         self.assertNotRegex(markup.lower(), r"godear|crawlforge|agentkeep")
-        for program in PROGRAMS:
-            self.assertIn(program, markup)
+        for language in MARKS:
+            self.assertIn(language, markup)
         names = {
             url.split("/")[-1]
             for url in re.findall(r'(?:srcset|src)="([^"]+)"', markup)
         }
         expected = {
             name + "." + ext
-            for name, _ in scenes(self.config, self.weeks, self.metrics)
+            for name, _ in scenes(self.config, self.days, self.metrics)
             for ext in ("gif", "png")
         }
         self.assertEqual(names, expected)
@@ -63,10 +65,10 @@ class PrintTests(unittest.TestCase):
             expected,
         )
 
-    def test_calendar_refresh_only_renders_the_press(self):
+    def test_calendar_refresh_only_renders_the_overview(self):
         self.assertEqual(
-            [name for name, _ in scenes(self.config, self.weeks, self.metrics, True)],
-            ["press", "press-mobile"],
+            [name for name, _ in scenes(self.config, self.days, self.metrics, True)],
+            ["overview", "overview-mobile"],
         )
 
     def test_original_univer_crest_embedded_intact(self):
@@ -81,48 +83,88 @@ class PrintTests(unittest.TestCase):
                 "27d902a9dc444549807407a25abd6acad7a28c94a6025f34d865912eabbaa3da",
             )
 
-    def test_all_seven_impressions_pair_code_and_paper(self):
+    def test_windows_match_every_date_even_during_a_crossfade(self):
+        for end in (date(2024, 3, 1), date(2025, 12, 31), date(2027, 1, 1)):
+            raw = [d.to_json() for d in normalize_days([], end)]
+            for i, day in enumerate(raw):
+                day["contributionCount"] = i % 3
+            days = normalize_days(raw, end)
+            metrics = compute_metrics(days, aggregate_weeks(days))
+            expected = [
+                (d.date.isoformat(), int(d.contribution_count > 0)) for d in days
+            ]
+            for mobile in (False, True):
+                for fade in (0, 1):
+                    root = ET.fromstring(
+                        overview(
+                            self.config["capabilities"],
+                            days,
+                            metrics,
+                            mobile,
+                            fade=fade,
+                        )
+                    )
+                    windows = root.findall(".//*[@data-date]")
+                    actual = [
+                        (n.get("data-date"), int(n.get("data-lit"))) for n in windows
+                    ]
+                    self.assertEqual(expected, actual)
+                    self.assertEqual(
+                        len([n for n in windows if n.get("fill") != "#262624"]),
+                        metrics.active_days,
+                    )
+
+    def test_calendar_grouping_keeps_the_two_partial_januaries_separate(self):
+        days = normalize_days([], date(2027, 1, 1))
+        months = by_month(days)
+        self.assertEqual(len(months), 13)
+        self.assertEqual([len(months[0]), len(months[-1])], [30, 1])
+        self.assertEqual([d for month in months for d in month], days)
+
+    def test_longest_streak_can_cross_year_boundaries(self):
+        end = date(2027, 1, 2)
+        days = normalize_days(
+            [
+                {"date": date, "contributionCount": 3}
+                for date in (
+                    "2026-10-24",
+                    "2026-12-30",
+                    "2026-12-31",
+                    "2027-01-01",
+                    "2027-01-02",
+                )
+            ],
+            end,
+        )
+        self.assertEqual(longest_streak(days), 4)
+        self.assertEqual(longest_streak(normalize_days([], end)), 0)
+
+    def test_independent_animation_cycles_cover_all_data(self):
+        skills = self.config["capabilities"]
+        for end in (date(2027, 1, 1), date(2026, 12, 31)):
+            groups = by_month(normalize_days([], end))
+            steps = list(timeline(groups, skills["languages"]))
+            for name, count in (
+                ("language", 7),
+                ("month", len(groups)),
+                ("tools", len(TOOLS)),
+            ):
+                self.assertEqual({state[name] for state, _ in steps}, set(range(count)))
+            self.assertTrue(all(delay > 0 and delay % 10 == 0 for _, delay in steps))
+            self.assertEqual(sum(delay for _, delay in steps), 2400 * len(groups))
+            self.assertEqual(skills["languages"][steps[0][0]["language"]], "Go")
+
+    def test_every_language_is_legible_in_every_state(self):
         skills = self.config["capabilities"]
         for i, language in enumerate(skills["languages"]):
-            with self.subTest(language=language):
-                frame = press(skills, self.weeks, self.metrics, False, i)
-                doc = ET.fromstring(frame)
-                lines = doc.find(f'.//*[@data-language="{language}"]')
-                code = "\n".join("".join(line.itertext()) for line in lines)
-                self.assertEqual(PROGRAMS[language], code)
-                feed = doc.find('.//*[@clip-path="url(#feed)"]')
-                label, total = [
-                    node.get("aria-label")
-                    for node in feed[0].findall(".//*[@aria-label]")
-                ]
-                self.assertEqual((label, total), (language, "1,539"))
-                self.assertIn('aria-label="1,539"', frame)
-
-    def test_print_cycle_and_hold_time(self):
-        name, frames = next(scenes(self.config, self.weeks, self.metrics, True))
-        self.assertEqual("press", name)
-        first, hold = next(frames)
-        self.assertIn('data-language="Go"', first)
-        self.assertGreaterEqual(hold, 2000)
-        for _ in range(FRAMES - 1):
-            moving, delay = next(frames)
-            self.assertLess(delay, hold)
-            self.assertNotEqual(first, moving)
-        second, delay = next(frames)
-        self.assertIn('data-language="Rust"', second)
-        self.assertEqual(hold, delay)
-
-    def test_note_encodes_52_real_weekly_values_without_fabricated_peak(self):
-        for count in (0, 1, 1539):
-            weeks, metrics = calendar(count)
-            for mobile in (True, False):
-                artwork = note(weeks, metrics, mobile)
-                self.assertEqual(
-                    [int(n) for n in re.findall('data-count="([0-9]+)"', artwork)],
-                    [0] * 51 + [count],
-                )
-                self.assertEqual('fill="#a54327"' in artwork, bool(count))
-                self.assertIn(f'aria-label="{count:,}"', artwork)
+            root = ET.fromstring(
+                overview(skills, self.days, self.metrics, False, language=i)
+            )
+            panel = root.find(".//*[@data-language]")
+            self.assertEqual(panel.get("data-language"), language)
+            labels = {n.get("aria-label") for n in panel.iter()}
+            self.assertTrue(set(MARKS).issubset(labels))
+            self.assertIn("1,539", {n.get("aria-label") for n in root.iter()})
 
     def test_sync_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:

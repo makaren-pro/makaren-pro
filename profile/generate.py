@@ -21,7 +21,7 @@ from .github_data import (
     fetch_contributions,
     load_contributions,
 )
-from .press import PROGRAMS
+from .marks import MARKS
 from .render import render_all
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,8 +78,10 @@ def load_config(path: Path) -> dict[str, object]:
     _validate_https_url(str(identity["site_url"]), "Site")
     if not re.fullmatch(r"[a-zA-Z0-9-]+", identity["github_username"]):
         raise ContributionDataError("Invalid GitHub username")
-    if set(capabilities["languages"]) != set(PROGRAMS):
-        raise ContributionDataError("Languages must match the seven print programs")
+    if set(capabilities["languages"]) != set(MARKS):
+        raise ContributionDataError(
+            "Each of the seven languages needs its own billboard mark"
+        )
     if not isinstance(org, dict) or not all(
         isinstance(org.get(field), str) and org[field].strip()
         for field in ("name", "description", "url")
@@ -135,14 +137,14 @@ def render_readme(config):
         item for k, items in skills.items() if k != "languages" for item in items
     )
     description = (
-        f"A year in code. Seven ways to add up 365 days of GitHub contributions using {languages}. "
-        f"The printed note shows the total, active days and the peak of 52 weeks. Tools include {tools}."
+        "GitHub activity over 365 days. Each building is a month and each lit window is an active day. "
+        f"Languages — {languages}. Tools — {tools}."
     )
     return (
         "\n\n".join(
             [
                 _picture("dist/masthead", profile, identity["site_url"]),
-                _picture(profile_asset_base(config) + "press", description),
+                _picture(profile_asset_base(config) + "overview", description),
                 _picture(
                     "dist/univer",
                     org["name"] + " · " + org["description"] + " · GitHub organization",
@@ -187,7 +189,7 @@ def generate(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output_dir) as temporary:
-        staged = render_all(Path(temporary), config, weeks, metrics, activity_only)
+        staged = render_all(Path(temporary), config, days, metrics, activity_only)
         for source in staged:
             os.replace(source, output_dir / source.name)
 
