@@ -63,7 +63,7 @@ def scenes(config, days, metrics, activity_only=False):
         suffix = "-mobile" if mobile else ""
         if not activity_only:
             name = partial(masthead, config["identity"], mobile)
-            yield "code-pass" + suffix, _loop(name, 36, 90, 1600)
+            yield "night" + suffix, _loop(name, 36, 90, 1600)
         yield "overview" + suffix, _overview_frames(config, days, metrics, mobile)
         if not activity_only:
             pass_link = partial(univer, config["organization"], mobile)

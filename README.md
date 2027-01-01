@@ -1,11 +1,9 @@
-<a href="https://makaren.pro">
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (max-width: 720px)" srcset="dist/code-pass-mobile.png" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="dist/code-pass.png" />
-  <source media="(max-width: 720px)" srcset="dist/code-pass-mobile.gif" />
-  <img src="dist/code-pass.gif" width="100%" alt="Makaren · Software Engineer · Full-stack developer · Europe · makaren.pro" />
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 720px)" srcset="dist/night-mobile.png" />
+  <source media="(prefers-reduced-motion: reduce)" srcset="dist/night.png" />
+  <source media="(max-width: 720px)" srcset="dist/night-mobile.gif" />
+  <img src="dist/night.gif" width="100%" alt="Makaren · Software Engineer · Full-stack developer · Europe" />
 </picture>
-</a>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (max-width: 720px)" srcset="https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/overview-mobile.png" />

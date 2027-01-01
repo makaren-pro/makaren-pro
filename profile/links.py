@@ -1,4 +1,4 @@
-"""Two clickable ends of the profile: the personal mark and organization pass."""
+"""The personal mark and linked organization pass."""
 
 from math import cos, pi, sin
 
@@ -18,40 +18,48 @@ from .drawing import (
 )
 
 
-def _ticket(mobile):
-    """The cut and perforation echo the organization pass below the skyline."""
-    x, y, scale = (24, 31, 0.77) if mobile else (32, 40, 1.04)
+def _street(w, h, mobile, phase):
+    # The same skyline continues into the masthead. The light from the
+    # hanging street lamp moves with the fixture, above the static rooftops.
+    scale = 0.62 if mobile else 1
+    offset = w - 335 * scale
+    angle = 3.8 * sin(phase * 2 * pi)
     return f"""
-    <g id="code-pass" transform="translate({x} {y}) scale({scale}) rotate(-12 39 22)">
-      <path fill="{TEXT}" d="M4 0H54a4 4 0 0 0 8 0H74Q78 0 78 4V17a6 6 0 0 0 0 12V42Q78 46 74 46H62a4 4 0 0 0-8 0H4Q0 46 0 42V29a6 6 0 0 0 0-12V4Q0 0 4 0Z"/>
-      <path d="M58 7V39" stroke="{BLACK}" stroke-width="2.4" stroke-dasharray="4.6 4.6"/>
-      <path d="M21.5 13.5 11 23 21.5 32.5M40.5 13.5 51 23 40.5 32.5M37 9 25 37" fill="none" stroke="{BLACK}" stroke-width="4.8" stroke-linejoin="miter"/>
-    </g>"""
-
-
-def _wires(w, h):
-    return f"""
-    <g transform="translate({w - 270} 0)">
-      <g fill="none" stroke="#363635" stroke-width="1.25">
-        <path d="M-218 -50Q-9 96 120 18T480 27M-225-48Q-12 72 120 18Q242 76 380 20"/>
-        <path d="M-228-50Q-17 86 143 21Q209 59 361-4"/>
-      </g>
-      <path d="M133 10H140L159 {h}H149ZM110 19L163 13V18L111 25Z" fill="#30302d"/>
-      <path d="M119 14v10M152 12v8M128 13v10" stroke="#393936" stroke-width="4"/>
-      <path d="M3 {h}v-14h28v-11h14v11h10V91h43v-7h34v11h22V79h50V53h20V41h17v24h30V{h}Z" fill="#1e1e1d"/>
+    <defs>
+      <linearGradient id="distance">
+        <stop stop-color="#0b0b0b"/><stop offset="1" stop-color="#0b0b0b" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="cone" x2="0" y2="1">
+        <stop stop-color="#eee9d9" stop-opacity=".24"/>
+        <stop offset="1" stop-color="#eee9d9" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate({offset:.2f} {h - 122 * scale:.2f}) scale({scale})">
+        <path d="M-25 122V116H17V99H33V91H47V96H56V87H78V99H99V68H133V87H157V62H169V49H181V62H190V91H203V82H246V61H261V73H277V50H294V32H311V48H345V122Z" fill="#222221"/>
+        <path d="M-10 122V113H80V109H101V96H156V81H163V75H181V81H200V89H232V77H278V84H299V51H345V122Z" fill="#141413"/>
+        <path d="M106 78h5m5 0h5m-15 9h5m54 2h6m-6 10h6m6 0h6m-6 10h6m58-22h5m4 0h5m4 0h5m-14 8h5m56-34h6m6 0h6m-18 9h6m-6 18h6" stroke="#484842" stroke-width="4"/>
+        <g fill="none" stroke="#444441" stroke-width="1.25">
+          <path d="M-105-50Q52 44 216 22Q302 58 436 4M-85-60Q52 29 216 22Q287 46 441-6"/>
+          <path d="M-94-48Q23 70 245 24Q314 47 442 23"/>
+        </g>
+        <path d="M223 9H230L247 122H236ZM202 21L257 16V21L203 26Z" fill="#393937"/>
+        <path d="M210 16v9M239 14v8M248 14v8" stroke="#474743" stroke-width="4"/>
+        <g transform="translate(106 38) rotate({angle:.2f})">
+          <path d="M0 0V12" stroke="#777770" stroke-width="2"/>
+          <path d="M-10 17H10L52 90H-52Z" fill="url(#cone)"/>
+          <path d="M-13 18 -6 11H6L13 18Z" fill="#8a8980"/>
+          <path d="M-9 18H9Q0 24-9 18" fill="#edeadf"/>
+        </g>
+        <rect x="-104" y="-75" width="157" height="210" fill="url(#distance)"/>
     </g>"""
 
 
 def masthead(identity, mobile, phase=0):
     w, h = (500, 128) if mobile else (1000, 122)
-    site = identity["site"]
     name = identity["handle"].upper()
     role = identity["focus"]
     place = identity["location"]
     label_x = 98 if mobile else 134
-    site_x = w - (174 if mobile else 206)
-    site_y = 46 if mobile else 61
-    nudge = 3 * max(0, sin(phase * 2 * pi)) ** 3
     subtitle = (
         text(24, 105, f"{role}  ·  {place}", 19, "#cccac3")
         if mobile
@@ -68,15 +76,10 @@ def masthead(identity, mobile, phase=0):
         f"""
     <defs><clipPath id="frame">{rect(1, 1, w - 2, h - 2, "white", 9)}</clipPath></defs>
     {card(w, h, "#0b0b0b")}
-    <g clip-path="url(#frame)">{_wires(w, h) if not mobile else ""}</g>
-    {_ticket(mobile)}
+    <g clip-path="url(#frame)">{_street(w, h, mobile, phase)}</g>
+    {image("hood", 16 if mobile else 21, 8 if mobile else 9, 74 if mobile else 104)}
     {text(label_x, 64 if mobile else 84, name, 43 if mobile else 55, "#ffffff", family="Anton", space=0.7, limit=204 if mobile else 239)}
     {subtitle}
-    <g transform="translate({site_x} {site_y})">
-       {rect(0, -22, 151 if mobile else 176, 44, BLACK, 5, "#5e5e59")}
-       {text(15, 6, site, 16 if mobile else 18, TEXT, weight=560)}
-       <g transform="translate({(129 if mobile else 151) + nudge:.2f} {-nudge:.2f}) scale(.8)" color="{TEXT}">{ARROW}</g>
-    </g>
     """,
     )
 

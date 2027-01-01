@@ -37,17 +37,15 @@ class ConfigTests(unittest.TestCase):
         del self.config["organization"]
         self.assert_rejected()
 
-    def test_reject_unsafe_links(self):
-        for section, key in (("organization", "url"), ("identity", "site_url")):
-            for value in (
-                "http://example.org",
-                "https://user:pass@example.org",
-                "javascript:alert(1)",
-            ):
-                with self.subTest(section=section, value=value):
-                    self.config = load_config(DEFAULT_CONFIG)
-                    self.config[section][key] = value
-                    self.assert_rejected()
+    def test_reject_unsafe_organization_link(self):
+        for value in (
+            "http://example.org",
+            "https://user:pass@example.org",
+            "javascript:alert(1)",
+        ):
+            with self.subTest(value=value):
+                self.config["organization"]["url"] = value
+                self.assert_rejected()
 
     def test_reject_missing_duplicate_or_unknown_language(self):
         for languages in (

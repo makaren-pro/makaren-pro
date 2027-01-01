@@ -46,8 +46,6 @@ def load_config(path: Path) -> dict[str, object]:
         "role",
         "focus",
         "location",
-        "site",
-        "site_url",
     }
     if not isinstance(identity, dict) or not required_identity.issubset(identity):
         raise ContributionDataError("Profile identity is incomplete")
@@ -75,7 +73,6 @@ def load_config(path: Path) -> dict[str, object]:
         for field in required_identity
     ):
         raise ContributionDataError("Profile identity fields must be non-empty strings")
-    _validate_https_url(str(identity["site_url"]), "Site")
     if not re.fullmatch(r"[a-zA-Z0-9-]+", identity["github_username"]):
         raise ContributionDataError("Invalid GitHub username")
     if set(capabilities["languages"]) != set(MARKS):
@@ -130,7 +127,7 @@ def render_readme(config):
     skills = config["capabilities"]
     org = config["organization"]
     profile = " · ".join(
-        identity[key] for key in ("handle", "role", "focus", "location", "site")
+        identity[key] for key in ("handle", "role", "focus", "location")
     )
     languages = ", ".join(skills["languages"])
     tools = ", ".join(
@@ -143,7 +140,7 @@ def render_readme(config):
     return (
         "\n\n".join(
             [
-                _picture("dist/code-pass", profile, identity["site_url"]),
+                _picture("dist/night", profile),
                 _picture(profile_asset_base(config) + "overview", description),
                 _picture(
                     "dist/univer",

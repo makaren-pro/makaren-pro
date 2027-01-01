@@ -15,7 +15,7 @@ from .generate import DEFAULT_CONFIG, load_config, profile_asset_base
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://profile.test"
 TYPES = {".png": "image/png", ".gif": "image/gif"}
-PIECES = ("code-pass", "overview", "univer")
+PIECES = ("night", "overview", "univer")
 
 
 def _readme_html(base_url: str, theme: str) -> str:
@@ -95,10 +95,11 @@ def _check_layout(page: Page, width: int, motion: str) -> None:
     if loaded != expected:
         raise RuntimeError(f"{width}px {motion} loaded {loaded}, expected {expected}")
     if (
-        images[0]["link"].rstrip("/") != "https://makaren.pro"
+        images[0]["link"]
+        or images[1]["link"]
         or images[-1]["link"].rstrip("/") != "https://github.com/UNIVER-Project"
     ):
-        raise RuntimeError("The masthead or organization links are incorrect")
+        raise RuntimeError("Only the UNIVER pass should have a link")
     if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
         raise RuntimeError(f"README overflows horizontally at {width}px")
     for image in images:

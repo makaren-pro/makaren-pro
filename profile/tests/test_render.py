@@ -43,10 +43,12 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(README.read_text(encoding="utf-8"), markup)
         self.assertEqual(3, markup.count("<picture>"))
         self.assertEqual(
-            ["https://makaren.pro", "https://github.com/UNIVER-Project"],
+            ["https://github.com/UNIVER-Project"],
             re.findall(r'<a href="([^"]+)"', markup),
         )
         self.assertNotIn("connected_systems", self.config)
+        self.assertNotIn("site_url", self.config["identity"])
+        self.assertNotIn("site", self.config["identity"])
         self.assertNotRegex(markup.lower(), r"godear|crawlforge|agentkeep")
         for language in MARKS:
             self.assertIn(language, markup)
@@ -71,11 +73,19 @@ class DashboardTests(unittest.TestCase):
             ["overview", "overview-mobile"],
         )
 
-    def test_masthead_uses_the_vector_ticket_in_both_layouts(self):
+    def test_header_has_no_link_or_site_caption(self):
         for mobile in (False, True):
             root = ET.fromstring(masthead(self.config["identity"], mobile))
-            self.assertIsNotNone(root.find('.//*[@id="code-pass"]'))
-            self.assertIsNone(root.find(".//{*}image"))
+            self.assertIsNone(root.find(".//{*}a"))
+            mark = root.find(".//{*}image")
+            uri = mark.attrib["{http://www.w3.org/1999/xlink}href"]
+            self.assertEqual(
+                b64decode(uri.split(",")[1]),
+                (README.parent / "profile/art/hood.png").read_bytes(),
+            )
+            labels = [n.attrib["aria-label"] for n in root.findall(".//*[@aria-label]")]
+            self.assertEqual(len(labels), 2 if mobile else 3)
+            self.assertIn("MAKAREN", labels)
 
     def test_original_univer_crest_embedded_intact(self):
         for mobile in (True, False):

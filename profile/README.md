@@ -21,7 +21,7 @@ python -m profile.qa_visual
 
 The generator reads the contribution calendar using `GITHUB_TOKEN`, falling back to `METRICS_TOKEN` on access errors. Save a calendar with `--snapshot path/to/calendar.json`. To render offline, pass `--data-file path/to/calendar.json`. Tests and visual QA run offline after setup. Screenshots go to `qa-artifacts/profile`.
 
-The masthead links to the website and the pass links to UNIVER. Each GIF has a static PNG for reduced motion and a mobile layout at 720 px and below.
+The masthead has no external link. The pass links to UNIVER. Each GIF has a static PNG for reduced motion and a mobile layout at 720 px and below.
 
 ## Publishing
 
@@ -29,6 +29,6 @@ The README uses the masthead and organization pass from `dist/`. The overview co
 
 ## Artwork
 
-- The [code ticket](links.py) echoes the perforated UNIVER pass. The mark, skyline, rooftop sign and animations are drawn in code.
+- [hood.png](art/hood.png) is an original two-tone silhouette made for Makaren with ImageGen. The skyline, street light, rooftop sign and animations are drawn in code.
 - [univer.png](art/univer.png) is the original [UNIVER-Project organization avatar](https://avatars.githubusercontent.com/u/231749927?v=4), embedded without recoloring.
 - [Anton](https://github.com/google/fonts/tree/main/ofl/anton), [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald), [Onest](https://github.com/google/fonts/tree/main/ofl/onest) and [JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) are distributed with their SIL Open Font License texts in `profile/fonts/`.
