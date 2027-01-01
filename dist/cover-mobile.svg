@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="142" viewBox="0 0 480 142" role="img" aria-labelledby="title description">
+<title id="title">Makaren</title>
+<desc id="description">Software Engineer · Full-stack developer · Europe · makaren.pro</desc>
+<style>
+      text { font-family: Arial, Helvetica, sans-serif }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace }
+    </style>
+<defs>
+ <clipPath id="crop"><rect width="480" height="142" rx="14"/></clipPath>
+ <linearGradient id="wash" x1="0" x2="1"><stop stop-color="#0d0d0c"/><stop offset="1" stop-color="#1b1a16"/></linearGradient>
+</defs>
+<rect x=".75" y=".75" width="478.5" height="140.5" rx="14" fill="url(#wash)" stroke="#4a483f" stroke-width="1.5"/>
+<g clip-path="url(#crop)" opacity=".095"><g fill="none" stroke="#edc07b" stroke-width="1"><path d="M-20 27 C120 -142 320 284 505 -71"/><path d="M-20 33 C120 -133 320 277 505 -65"/><path d="M-20 40 C120 -124 320 270 505 -58"/><path d="M-20 47 C120 -115 320 263 505 -51"/><path d="M-20 54 C120 -106 320 256 505 -44"/><path d="M-20 60 C120 -97 320 249 505 -38"/><path d="M-20 67 C120 -88 320 242 505 -31"/><path d="M-20 74 C120 -79 320 235 505 -24"/><path d="M-20 81 C120 -70 320 228 505 -17"/><path d="M-20 87 C120 -61 320 221 505 -11"/><path d="M-20 94 C120 -52 320 214 505 -4"/><path d="M-20 101 C120 -43 320 207 505 3"/><path d="M-20 108 C120 -34 320 200 505 10"/><path d="M-20 114 C120 -25 320 193 505 16"/><path d="M-20 121 C120 -16 320 186 505 23"/><path d="M-20 128 C120 -7 320 179 505 30"/><path d="M-20 135 C120 2 320 172 505 37"/><path d="M-20 142 C120 11 320 165 505 43"/><path d="M-20 148 C120 20 320 158 505 50"/><path d="M-20 155 C120 29 320 151 505 57"/><path d="M-20 162 C120 38 320 144 505 64"/></g></g>
+<g fill="#f3f0e5" transform="translate(18 69) skewX(-10) scale(0.026136 -0.026136)"><path transform="translate(0)" d="M78 0V1760H614L762 687L909 1760H1450V0H1128V1268L926 0H610L396 1268V0Z"/><path transform="translate(1542)" d="M30 0 200 1760H797L964 0H631L606 284H394L372 0ZM419 565H579L502 1460H486Z"/><path transform="translate(2550)" d="M78 0V1760H426V1055L590 1760H944L747 954L985 0H620L428 852V0Z"/><path transform="translate(3531)" d="M30 0 200 1760H797L964 0H631L606 284H394L372 0ZM419 565H579L502 1460H486Z"/><path transform="translate(4539)" d="M78 0V1760H618Q753 1760 822 1698Q891 1637 914 1526Q938 1416 938 1267Q938 1123 902 1037Q865 951 764 918Q847 901 880 836Q914 770 914 666V0H567V689Q567 766 536 784Q504 803 434 803V0ZM436 1108H521Q594 1108 594 1267Q594 1370 578 1402Q562 1434 518 1434H436Z"/><path transform="translate(5529)" d="M78 0V1760H782V1420H436V1077H768V746H436V343H805V0Z"/><path transform="translate(6386)" d="M78 0V1760H440L602 917V1760H942V0H598L422 880V0Z"/></g>
+<text x="21" y="113" fill="#f3f0e5" font-size="21" font-weight="400" letter-spacing="0" text-anchor="start">Full-stack developer  ·  Europe</text>
+<g transform="translate(278 45) scale(0.8)">
+  <rect y="-27" width="226" height="54" rx="7" fill="#f3f0e5"/>
+  <g transform="translate(30) rotate(-17)" color="#10100f"><g stroke="currentColor" fill="none" stroke-width="1.45">
+        <circle r="16"/><ellipse rx="16.00" ry="16"/><ellipse rx="11.31" ry="16"/><ellipse rx="0.15" ry="16"/><ellipse rx="11.31" ry="16"/>
+        <path d="M-16 0H16M-13-9Q0-6 13-9M-13 9Q0 6 13 9"/>
+    </g></g>
+  <text x="55" y="7" fill="#10100f" font-size="20" font-weight="700" letter-spacing="0" text-anchor="start">makaren.pro</text>
+  <g transform="translate(201)" color="#10100f"><path d="M-8 8 8-8M-6-8H8V6" fill="none" stroke="currentColor" stroke-width="2.8"/></g>
+</g>
+</svg>

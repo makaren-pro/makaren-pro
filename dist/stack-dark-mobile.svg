@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="538" viewBox="0 0 480 538" role="img" aria-labelledby="title description">
+<title id="title">Tech stack</title>
+<desc id="description">C#, Go, Rust, Python, JavaScript, PHP, Lua. .NET, Node.js, React, Tailwind CSS. PostgreSQL, MySQL, InterSystems Caché. Docker, Linux, macOS, Windows, Git</desc>
+<style>
+      text { font-family: Arial, Helvetica, sans-serif }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace }
+    </style>
+<rect x=".75" y=".75" width="478.5" height="536.5" rx="14" fill="#10100f" stroke="#393935" stroke-width="1.5"/>
+<path transform="translate(20 23)" d="M8 5 0 14 8 23M23 5 31 14 23 23M19 1 12 27" fill="none" stroke="#edc07b" stroke-width="3" stroke-linejoin="round"/><g fill="#f3f0e5" transform="translate(65 48) scale(0.029630 -0.029630)"><path transform="translate(0)" d="M137 0V686H12V810H427V686H304V0Z"/><path transform="translate(475)" d="M61 0V810H415V695H227V481H372V366H227V113H417V0Z"/><path transform="translate(951)" d="M287 -11Q196 -11 144 23Q91 57 70 117Q49 178 49 258V549Q49 633 70 693Q91 754 144 787Q196 820 287 820Q374 820 424 791Q473 762 494 709Q514 656 514 586V518H352V594Q352 622 350 646Q347 671 333 686Q320 702 287 702Q255 702 240 685Q225 669 221 644Q217 619 217 589V219Q217 186 223 161Q228 136 243 122Q259 108 287 108Q319 108 332 124Q346 140 349 165Q352 191 352 219V299H514V231Q514 161 494 106Q474 52 425 20Q376 -11 287 -11Z"/><path transform="translate(1541)" d="M63 0V810H229V478H371V810H537V0H371V359H229V0Z"/><path transform="translate(2466)" d="M271 -11Q196 -11 146 16Q96 44 70 100Q45 155 41 242L184 265Q186 215 195 182Q203 148 221 132Q238 116 264 116Q295 116 306 136Q317 156 317 181Q317 232 293 267Q269 301 228 336L146 408Q101 446 72 494Q43 542 43 613Q43 713 102 767Q161 820 263 820Q324 820 363 800Q402 780 423 746Q445 713 453 673Q462 634 464 594L321 574Q320 611 315 639Q311 666 298 682Q284 698 258 698Q229 698 216 676Q202 655 202 630Q202 586 222 559Q241 531 275 501L355 430Q407 386 443 330Q480 273 480 190Q480 133 454 87Q428 41 381 15Q334 -11 271 -11Z"/><path transform="translate(3008)" d="M137 0V686H12V810H427V686H304V0Z"/><path transform="translate(3484)" d="M21 0 177 810H363L518 0H364L335 177H208L178 0ZM223 279H319L271 605Z"/><path transform="translate(4060)" d="M287 -11Q196 -11 144 23Q91 57 70 117Q49 178 49 258V549Q49 633 70 693Q91 754 144 787Q196 820 287 820Q374 820 424 791Q473 762 494 709Q514 656 514 586V518H352V594Q352 622 350 646Q347 671 333 686Q320 702 287 702Q255 702 240 685Q225 669 221 644Q217 619 217 589V219Q217 186 223 161Q228 136 243 122Q259 108 287 108Q319 108 332 124Q346 140 349 165Q352 191 352 219V299H514V231Q514 161 494 106Q474 52 425 20Q376 -11 287 -11Z"/><path transform="translate(4650)" d="M61 0V810H227V469L373 810H534L382 446L545 0H377L252 362L227 318V0Z"/></g>
+<text class="mono" x="460" y="44" fill="#edc07b" font-size="19" font-weight="400" letter-spacing="0" text-anchor="end">main.go</text>
+<g transform="translate(75 105) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <path d="M0-31 27-16V16L0 31-27 16V-16Z"/>
+    <g fill="none" stroke="var(--cut)">
+      <path d="M6-9A12.6 12.6 0 1 0 6 9" stroke-width="6.4"/>
+      <path d="M12-7 10 7M18-7 16 7M7-3H22M6 3H21" stroke-width="2.4"/>
+    </g></g>
+<text x="75" y="157" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">C#</text>
+<rect x="134" y="70" width="102" height="99" rx="9" fill="#1a1a18" stroke="#393935"/><path d="M134 169h102" stroke="#edc07b" stroke-width="3"/>
+<g transform="translate(185 105) scale(0.8)" style="--cut:#1a1a18;color:#edc07b" fill="currentColor">
+    <g transform="skewX(-11)" stroke="currentColor">
+      <path d="M-26-10H-16M-32-5H-21M-28 0H-23" stroke-width="2.2"/>
+      <path d="M5-6A12 12 0 1 0 5 1H-5" fill="none" stroke-width="6.5"/>
+      <circle cx="20" r="12" stroke-width="6.5" fill="none"/>
+    </g></g>
+<text x="185" y="157" fill="#edc07b" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">Go</text>
+<g transform="translate(295 105) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <g transform="rotate(0)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(11.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(22.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(33.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(45)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(56.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(67.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(78.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(90)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(101.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(112.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(123.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(135)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(146.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(157.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(168.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(180)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(191.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(202.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(213.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(225)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(236.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(247.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(258.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(270)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(281.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(292.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(303.75)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(315)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(326.25)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(337.5)"><path d="M-3-26 0-32 3-26Z"/></g><g transform="rotate(348.75)"><path d="M-3-26 0-32 3-26Z"/></g>
+    <circle r="28"/><circle r="20" fill="var(--cut)"/><g transform="rotate(0)"><circle cy="-23" r="2" fill="var(--cut)"/></g><g transform="rotate(72)"><circle cy="-23" r="2" fill="var(--cut)"/></g><g transform="rotate(144)"><circle cy="-23" r="2" fill="var(--cut)"/></g><g transform="rotate(216)"><circle cy="-23" r="2" fill="var(--cut)"/></g><g transform="rotate(288)"><circle cy="-23" r="2" fill="var(--cut)"/></g>
+    <path fill-rule="evenodd" d="M-19-13H5Q16-13 16-6Q16 0 9 1Q14 2 14 7H20V13H11Q6 13 6 8V7Q6 4 2 4H-5V8H0V13H-19V8H-13V-8H-19ZM-5-8V-1H3Q8-1 8-5Q8-8 3-8Z"/></g>
+<text x="295" y="157" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">Rust</text>
+<g transform="translate(405 105) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <path d="M-15-17V-21Q-15-29 0-29Q14-29 14-21V-9Q14-1 6-1H-7Q-17-1-17 10V14H-21Q-29 14-29 0Q-29-14-20-14H0V-17Z"/>
+    <circle cx="-8" cy="-23" r="2.4" fill="var(--cut)"/><g transform="rotate(180)">
+    <path d="M-15-17V-21Q-15-29 0-29Q14-29 14-21V-9Q14-1 6-1H-7Q-17-1-17 10V14H-21Q-29 14-29 0Q-29-14-20-14H0V-17Z"/>
+    <circle cx="-8" cy="-23" r="2.4" fill="var(--cut)"/></g></g>
+<text x="405" y="157" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">Python</text>
+<g transform="translate(93 216) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <rect x="-26" y="-26" width="52" height="52" rx="3"/>
+    <g stroke="var(--cut)" stroke-width="4.3" fill="none">
+      <path d="M-5-2V14C-5 21-14 21-16 16M19 3C15-4 2 0 7 6C10 10 20 9 19 15C18 21 7 21 4 15"/>
+    </g></g>
+<text x="93" y="268" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">JavaScript</text>
+<g transform="translate(240 216) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <ellipse rx="31" ry="17" stroke="currentColor" stroke-width="2" fill="none"/>
+    <g transform="skewX(-12)" fill-rule="evenodd">
+      <path id="p" d="M-23-6H-15C-6-6-7 6-15 6H-19V11H-23ZM-19-3V3H-16C-12 3-12-3-16-3Z"/>
+      <use xlink:href="#p" x="30"/>
+      <path d="M-7-11H-3V-6H1Q6-6 6-2V6H2V-1Q2-3 0-3H-3V6H-7Z"/>
+    </g></g>
+<text x="240" y="268" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">PHP</text>
+<g transform="translate(387 216) scale(0.8)" style="--cut:#10100f;color:#f3f0e5" fill="currentColor">
+    <circle r="26" fill="none" stroke="currentColor" stroke-dasharray="4 3" stroke-width="1.5"/>
+    <circle r="21"/><circle cx="9" cy="-9" r="6.8" fill="var(--cut)"/>
+    <circle cx="21" cy="-21" r="6.8" stroke="var(--cut)" stroke-width="2"/></g>
+<text x="387" y="268" fill="#f3f0e5" font-size="18" font-weight="700" letter-spacing="0" text-anchor="middle">Lua</text>
+<path d="M20 294H460" stroke="#393935" stroke-width="1.5"/>
+<path transform="translate(20 308) scale(.87)" d="M1 7 13 1 25 7 13 13ZM1 13 13 19 25 13M1 19 13 25 25 19" stroke="#edc07b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="56" y="326" fill="#c2bfb4" font-size="19" font-weight="700" letter-spacing="0" text-anchor="start">Frameworks &amp; tools</text>
+<text x="20" y="356" fill="#f3f0e5" font-size="20" font-weight="400" letter-spacing="0" text-anchor="start">.NET   ·   Node.js   ·   React   ·   Tailwind CSS</text>
+<path d="M20 372H460" stroke="#393935" stroke-width="1.5"/>
+<path transform="translate(20 386) scale(.87)" d="M2 6C2 0 24 0 24 6S2 12 2 6V20C2 26 24 26 24 20V6M2 13C2 19 24 19 24 13" stroke="#edc07b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="56" y="404" fill="#c2bfb4" font-size="19" font-weight="700" letter-spacing="0" text-anchor="start">Databases</text>
+<text x="20" y="434" fill="#f3f0e5" font-size="20" font-weight="400" letter-spacing="0" text-anchor="start">PostgreSQL   ·   MySQL   ·   InterSystems Caché</text>
+<path d="M20 450H460" stroke="#393935" stroke-width="1.5"/>
+<path transform="translate(20 464) scale(.87)" d="M2 3H24V19H2ZM8 24H18M13 20V24M7 8 10 11 7 14M13 14H18" stroke="#edc07b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="56" y="482" fill="#c2bfb4" font-size="19" font-weight="700" letter-spacing="0" text-anchor="start">Platforms</text>
+<text x="20" y="512" fill="#f3f0e5" font-size="20" font-weight="400" letter-spacing="0" text-anchor="start">Docker   ·   Linux   ·   macOS   ·   Windows   ·   Git</text>
+</svg>

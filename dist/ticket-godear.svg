@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="94" viewBox="0 0 1000 94" role="img" aria-labelledby="title description">
+<title id="title">GodEar</title>
+<desc id="description">Real-time speech recognition and translation</desc>
+<style>
+      text { font-family: Arial, Helvetica, sans-serif }
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace }
+    </style>
+<defs><clipPath id="clip"><rect width="1000" height="94" rx="12"/></clipPath></defs>
+<rect x=".75" y=".75" width="998.5" height="92.5" rx="12" fill="#10100f" stroke="#3d3c36" stroke-width="1.5"/>
+<g transform="translate(63 47) scale(1)" stroke="#edc07b" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-27.0 -3.00V3.00M-22.5 -4.20V4.20M-18.0 -5.56V5.56M-13.5 -5.66V5.66M-9.0 -13.52V13.52M-4.5 -19.07V19.07M0.0 -10.89V10.89M4.5 -9.10V9.10M9.0 -15.10V15.10M13.5 -10.79V10.79M18.0 -4.52V4.52M22.5 -3.57V3.57M27.0 -3.00V3.00" stroke-width="3"/>
+</g>
+<g fill="#f3f0e5" transform="translate(125 59) scale(0.029630 -0.029630)"><path transform="translate(0)" d="M268 -12Q186 -12 138 23Q90 57 69 121Q49 184 49 268V539Q49 626 70 689Q91 752 144 786Q196 820 287 820Q374 820 425 791Q475 762 497 709Q519 656 519 583V536H357V594Q357 625 353 649Q349 673 334 687Q320 702 289 702Q256 702 241 685Q226 668 222 641Q218 615 218 586V225Q218 192 224 165Q231 139 247 124Q263 108 293 108Q325 108 341 124Q358 141 365 168Q371 195 371 229V316H292V416H521V0H412L402 72Q386 36 354 12Q322 -12 268 -12Z"/><path transform="translate(609)" d="M288 -11Q199 -11 146 21Q94 53 71 112Q49 172 49 255V557Q49 640 72 699Q94 758 146 789Q199 820 288 820Q378 820 430 789Q483 757 505 699Q528 640 528 557V255Q528 172 505 113Q483 53 430 21Q378 -11 288 -11ZM288 108Q319 108 334 123Q349 138 354 162Q358 186 358 214V597Q358 625 354 649Q349 672 334 687Q319 702 288 702Q258 702 243 687Q228 672 223 649Q219 625 219 597V214Q219 186 223 162Q227 138 242 123Q257 108 288 108Z"/><path transform="translate(1223)" d="M61 0V810H260Q363 810 421 783Q478 757 502 700Q526 644 526 556V261Q526 171 502 113Q478 55 421 28Q365 0 263 0ZM227 116H262Q307 116 326 130Q346 144 351 173Q355 201 355 242V578Q355 619 349 645Q343 670 324 681Q304 693 260 693H227Z"/><path transform="translate(1834)" d="M61 0V810H415V695H227V481H372V366H227V113H417V0Z"/><path transform="translate(2310)" d="M21 0 177 810H363L518 0H364L335 177H208L178 0ZM223 279H319L271 605Z"/><path transform="translate(2886)" d="M61 0V810H272Q354 810 413 791Q471 773 503 726Q535 679 535 596Q535 546 527 507Q518 469 497 440Q475 412 436 395L548 0H377L285 366H227V0ZM227 465H276Q316 465 338 478Q361 491 371 518Q380 544 380 583Q380 639 360 668Q339 697 283 697H227Z"/></g>
+<text x="365" y="54" fill="#f3f0e5" font-size="21" font-weight="400" letter-spacing="0" text-anchor="start">Real-time speech recognition and translation</text>
+<path d="M936 18V76" stroke="#3d3c36" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g transform="translate(967 47)" color="#f3f0e5"><path d="M-8 8 8-8M-6-8H8V6" fill="none" stroke="currentColor" stroke-width="2.8"/></g>
+</svg>

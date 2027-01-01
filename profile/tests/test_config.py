@@ -4,7 +4,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-
 from profile.generate import DEFAULT_CONFIG, load_config, profile_asset_base
 from profile.github_data import ContributionDataError
 
@@ -14,14 +13,16 @@ class ConfigTests(unittest.TestCase):
         config = load_config(DEFAULT_CONFIG)
         self.assertEqual("makaren-pro", config["identity"]["github_username"])
         self.assertEqual(
-            "https://raw.githubusercontent.com/makaren-pro/makaren-pro/output/",
+            "https://raw.githubusercontent.com/makaren-pro/makaren-pro/profile-activity/",
             profile_asset_base(config),
         )
         self.assertEqual(
-            ["backend", "frontend", "data", "platform"], list(config["capabilities"])
+            ["languages", "frameworks", "data", "platform"],
+            list(config["capabilities"]),
         )
         self.assertEqual(
-            ["UNIVER-Project"], [item["name"] for item in config["connected_systems"]]
+            ["GodEar", "AgentKeep", "CrawlForge", "UNIVER-Project"],
+            [item["name"] for item in config["connected_systems"]],
         )
 
     def test_connected_system_supports_arbitrary_kind_and_optional_status(self) -> None:
@@ -40,7 +41,7 @@ class ConfigTests(unittest.TestCase):
             path.write_text(json.dumps(config), encoding="utf-8")
             loaded = load_config(path)
         self.assertEqual(
-            ["UNIVER-Project", "Example"],
+            ["GodEar", "AgentKeep", "CrawlForge", "UNIVER-Project", "Example"],
             [item["name"] for item in loaded["connected_systems"]],
         )
 
