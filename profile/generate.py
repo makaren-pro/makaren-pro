@@ -143,7 +143,7 @@ def render_readme(config):
     return (
         "\n\n".join(
             [
-                _picture("dist/masthead", profile, identity["site_url"]),
+                _picture("dist/code-pass", profile, identity["site_url"]),
                 _picture(profile_asset_base(config) + "overview", description),
                 _picture(
                     "dist/univer",

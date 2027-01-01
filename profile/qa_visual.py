@@ -15,7 +15,7 @@ from .generate import DEFAULT_CONFIG, load_config, profile_asset_base
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://profile.test"
 TYPES = {".png": "image/png", ".gif": "image/gif"}
-PIECES = ("masthead", "overview", "univer")
+PIECES = ("code-pass", "overview", "univer")
 
 
 def _readme_html(base_url: str, theme: str) -> str:
